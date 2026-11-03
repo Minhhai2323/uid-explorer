@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlTag">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Language UID JSON Explorer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0b0f17;
+            color: #e2e8f0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        #meteorCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .page-content {
+            position: relative;
+            z-index: 1;
+        }
+        .glass-card {
+            background: rgba(22, 27, 34, 0.85);
+            border: 1px solid rgba(48, 54, 61, 0.8);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+    <canvas id="meteorCanvas" aria-hidden="true"></canvas>
+
+    <div class="page-content max-w-6xl mx-auto space-y-6">
+        
+        <!-- Top Bar: Header & Controls (Discord row above language selector) -->
+        <div class="glass-card rounded-2xl p-6 shadow-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+            <div class="min-w-0 flex-1">
+                <h1 class="text-xl font-bold text-white flex items-center gap-2.5 whitespace-nowrap">
+                    <i class="fa-solid fa-square-poll-vertical text-blue-500 shrink-0"></i>
+                    <span id="txt-title" class="truncate">مستعرض بيانات الحساب المتقدم</span>
+                </h1>
+                <p class="text-xs text-gray-400 mt-1" id="txt-subtitle">تحليل واستخراج كافة بيانات الـ JSON بشكل كامل ومنظم</p>
+            </div>
+
+            <!-- Khu vực bên phải: Nút Discord ở hàng trên, Bộ ngôn ngữ ở hàng dưới -->
+            <div class="flex flex-col items-start lg:items-end gap-2.5 shrink-0 w-full lg:w-auto">
+                <!-- Nút Discord (Hàng trên) -->
+                <a class="discord-link inline-flex items-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white font-semibold px-3.5 py-1.5 rounded-xl text-xs transition shadow-lg shadow-indigo-500/20 whitespace-nowrap" href="https://discord.gg/P2vz7wdHj" target="_blank">
+                    <i class="fa-brands fa-discord"></i>
+                    <span id="txt-discord">💬 Kênh Discord Chính Thức</span>
+                </a>
+
+                <!-- Bộ chuyển đổi ngôn ngữ (Hàng dưới) -->
+                <div class="lang-selector flex flex-wrap items-center gap-1.5 bg-[#0d1117] p-1.5 rounded-xl border border-[#30363d]">
+                    <button onclick="setLanguage('ar')" id="btn-ar" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white" data-lang="ar">العربية 🇸🇦</button>
+                    <button onclick="setLanguage('en')" id="btn-en" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white" data-lang="en">English 🇬🇧</button>
+                    <button onclick="setLanguage('vi')" id="btn-vi" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white" data-lang="vi">Tiếng Việt 🇻🇳</button>
+                    <button onclick="setLanguage('zh')" id="btn-zh" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white" data-lang="zh">中文 🇨🇳</button>
+                    <button onclick="setLanguage('pt-BR')" id="btn-pt-BR" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white" data-lang="pt-BR">Português (Brasil) 🇧🇷</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Box -->
+        <div class="glass-card rounded-2xl p-6 shadow-xl text-center">
+            <div class="flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
+                <input type="text" id="uidInput" placeholder="1273119644" value="1273119644" 
+                    class="flex-1 bg-[#0d1117] border border-[#30363d] rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition text-sm">
+                <button onclick="fetchUIDData()" 
+                    class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3 rounded-xl transition shadow-lg shadow-blue-600/20 text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span id="txt-searchBtn">جلب البيانات</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="hidden text-center py-12 text-blue-400">
+            <i class="fa-solid fa-circle-notch fa-spin text-3xl mb-3"></i>
+            <p class="text-sm" id="txt-loading">جاري معالجة واستخراج كافة ملفات الـ JSON...</p>
+        </div>
+
+        <!-- Error -->
+        <div id="errorMessage" class="hidden glass-card border-red-900/50 p-4 rounded-xl text-red-400 text-sm text-center">
+            <i class="fa-solid fa-circle-exclamation text-lg mb-1 block"></i>
+            <span id="errorText">تعذر جلب البيانات.</span>
+        </div>
+
+        <!-- Main Data Display -->
+        <div id="dataContainer" class="hidden space-y-6">
+            
+            <!-- Profile Overview Header -->
+            <div class="glass-card rounded-2xl p-6 border-l-4 border-blue-500 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="flex items-center gap-4 min-w-0">
+                    <img id="playerAvatar" src="" alt="Player avatar"
+                         class="w-16 h-16 rounded-2xl object-cover border border-[#30363d] bg-[#0d1117] hidden"
+                         referrerpolicy="no-referrer">
+                    <div id="avatarFallback" class="w-16 h-16 rounded-2xl border border-[#30363d] bg-[#0d1117] flex items-center justify-center text-gray-500">
+                        <i class="fa-solid fa-user text-2xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <h2 class="text-2xl font-bold text-white" id="nickname">---</h2>
+                        <span class="bg-blue-500/20 text-blue-400 text-xs px-2.5 py-1 rounded-full font-mono" id="displayUid">UID: ---</span>
+                        <span id="genderBadge" class="hidden text-base font-bold" aria-label=""></span>
+                    </div>
+                    <p class="text-gray-400 text-xs mt-2 italic" id="moodText">"---"</p>
+                    </div>
+                </div>
+                <!-- Currencies & Level -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs w-full md:w-auto">
+                    <div class="bg-[#0d1117] p-3 rounded-xl border border-[#30363d] text-center">
+                        <span class="text-gray-400 block mb-1" id="txt-lvl">المستوى</span>
+                        <span class="text-base font-bold text-yellow-400" id="level">0</span>
+                    </div>
+                    <div class="bg-[#0d1117] p-3 rounded-xl border border-[#30363d] text-center">
+                        <span class="text-gray-400 block mb-1" id="txt-country">الدولة</span>
+                        <span class="text-base font-bold text-green-400" id="country">--</span>
+                    </div>
+                    <div class="bg-[#0d1117] p-3 rounded-xl border border-[#30363d] text-center">
+                        <span class="text-gray-400 block mb-1">MiniBean</span>
+                        <span class="text-base font-bold text-purple-400" id="minibean">0</span>
+                    </div>
+                    <div class="bg-[#0d1117] p-3 rounded-xl border border-[#30363d] text-center">
+                        <span class="text-gray-400 block mb-1">MiniCoin</span>
+                        <span class="text-base font-bold text-cyan-400" id="minicoin">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Sections -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- 1. Device & Connection Details -->
+                <div class="glass-card rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-semibold text-blue-400 flex items-center gap-2 border-b border-[#30363d] pb-2">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span id="txt-sec-device">بيانات الجهاز والاتصال</span>
+                    </h3>
+                    <div class="space-y-2 text-xs font-mono">
+                        <div class="flex justify-between p-2 bg-[#0d1117] rounded-lg">
+                            <span class="text-gray-400" id="txt-dev-model">موديل الجهاز:</span>
+                            <span class="text-white font-bold" id="deviceModel">---</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-[#0d1117] rounded-lg">
+                            <span class="text-gray-400" id="txt-dev-ram">الرام (RAM):</span>
+                            <span class="text-green-400" id="deviceRam">---</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-[#0d1117] rounded-lg">
+                            <span class="text-gray-400" id="txt-dev-sd">المساحة الخارجية:</span>
+                            <span class="text-gray-300" id="deviceSD">---</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-[#0d1117] rounded-lg">
+                            <span class="text-gray-400" id="txt-dev-res">أبعاد الشاشة:</span>
+                            <span class="text-gray-300" id="deviceRes">---</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-[#0d1117] rounded-lg">
+                            <span class="text-gray-400" id="txt-dev-os">نظام التشغيل:</span>
+                            <span class="text-white" id="deviceOS">---</span>
+                        </div>
+                        <div class="p-2 bg-[#0d1117] rounded-lg">
+                            <div class="text-gray-400 text-[10px] font-semibold mb-1" id="txt-dev-id">Device ID:</div>
+                            <div class="text-cyan-300 font-bold text-xs break-all text-left" id="deviceID">N/A</div>
+                        </div>
+                        <div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center">
+                            <span class="text-gray-400">IP (Little Endian):</span>
+                            <span class="text-yellow-400 font-bold" id="lastLoginIP">---</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Security & Accounts -->
+                <div class="glass-card rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-semibold text-purple-400 flex items-center gap-2 border-b border-[#30363d] pb-2">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span id="txt-sec-security">الأمان والربوطات والحسابات</span>
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <div id="bindingsContainer" class="space-y-2"></div>
+                        <div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center">
+                            <span class="text-gray-400" id="txt-sec-pwd">كلمة المرور المشفرة:</span>
+                            <span class="font-mono text-yellow-500 truncate max-w-[160px]" id="authPwd">---</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center">
+                            <span class="text-gray-400" id="txt-sec-created">تاريخ الإنشاء:</span>
+                            <span class="text-gray-200" id="createTime">---</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center">
+                            <span class="text-gray-400" id="txt-sec-login">آخر دخول:</span>
+                            <span class="text-gray-200" id="lastLogin">---</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center">
+                            <span class="text-gray-400" id="txt-sec-freeze">حالة التجميد:</span>
+                            <span class="font-bold" id="isFreeze">---</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Skins & Avatars -->
+                <div class="glass-card rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-semibold text-pink-400 flex items-center gap-2 border-b border-[#30363d] pb-2">
+                        <i class="fa-solid fa-shirt"></i>
+                        <span id="txt-sec-skins">السكنات وتفاصيل المظهر</span>
+                    </h3>
+                    <div id="skinsContainer" class="space-y-2 text-xs max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- 4. Packages & Unlocks -->
+                <div class="glass-card rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-semibold text-emerald-400 flex items-center gap-2 border-b border-[#30363d] pb-2">
+                        <i class="fa-solid fa-box-open"></i>
+                        <span id="txt-sec-pkg">الحزم والميزات المفتوحة</span>
+                    </h3>
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <span class="text-gray-400 block mb-1" id="txt-pkg-list">تطبيقات/حزم اللعبة (Packages):</span>
+                            <div id="pkgContainer" class="flex flex-wrap gap-1"></div>
+                        </div>
+                        <div class="border-t border-[#30363d] pt-2">
+                            <span class="text-gray-400 block mb-1" id="txt-mat-list">العناصر المفتوحة (Unlocked Items):</span>
+                            <div id="unlocksContainer" class="space-y-1 max-h-40 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 5. Additional public profile data -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-[#30363d] pb-2">
+                    <h3 class="text-sm font-semibold text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus"></i>
+                        <span id="txt-additional-profile-info">Additional Profile Info</span>
+                    </h3>
+                    <span id="extraStatus" class="text-xs text-gray-400">Waiting...</span>
+                </div>
+                <div id="extraInfoContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+                    <p class="text-gray-500">Search a UID to load extra profile information.</p>
+                </div>
+            </div>
+
+            <!-- 6. Complete Interactive JSON Tree -->
+            <div class="glass-card rounded-2xl p-5">
+                <details class="group">
+                    <summary class="flex justify-between items-center cursor-pointer font-semibold text-xs text-gray-400 group-open:text-white">
+                        <span><i class="fa-solid fa-code text-green-400 ml-2"></i> <span id="txt-raw-json">عرض جميع بيانات الـ JSON الكاملة بدون استثناء</span></span>
+                        <i class="fa-solid fa-chevron-down transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <pre id="rawJson" class="mt-4 p-4 bg-[#0d1117] border border-[#30363d] rounded-xl text-xs text-green-400 font-mono overflow-x-auto max-h-96"></pre>
+                </details>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // Dictionary for Multi-Language Support
+        const i18n = {
+            ar: {
+                title: "مستعرض بيانات الحساب المتقدم",
+                subtitle: "تحليل واستخراج كافة بيانات الـ JSON بشكل كامل ومنظم",
+                discord: "قناة Discord الرسمية",
+                searchBtn: "جلب البيانات",
+                loading: "جاري معالجة واستخراج كافة ملفات الـ JSON...",
+                lvl: "المستوى",
+                country: "الدولة",
+                secDevice: "بيانات الجهاز والاتصال",
+                devModel: "موديل الجهاز:",
+                devRam: "الرام (RAM):",
+                devSd: "المساحة الخارجية:",
+                devRes: "أبعاد الشاشة:",
+                devOs: "نظام التشغيل:",
+                devId: "معرّف الجهاز:",
+                secSecurity: "الأمان والربوطات والحسابات",
+                secPwd: "كلمة المرور المشفرة:",
+                secCreated: "تاريخ الإنشاء:",
+                secLogin: "آخر دخول:",
+                secFreeze: "حالة التجميد:",
+                secSkins: "السكنات وتفاصيل المظهر",
+                secPkg: "الحزم والميزات المفتوحة",
+                pkgList: "تطبيقات/حزم اللعبة (Packages):",
+                matList: "العناصر المفتوحة (Unlocked Items):",
+                rawJson: "عرض جميع بيانات الـ JSON الكاملة بدون استثناء",
+                additionalProfileInfo: "معلومات إضافية عن الملف الشخصي",
+                extraFields: {
+                    popularity: "الشعبية",
+                    closeUpload: "حالة إغلاق رفع المحتوى",
+                    closeMapUpload: "حالة إغلاق رفع الخريطة",
+                    headFrameId: "معرّف إطار الصورة الشخصية",
+                    headId: "معرّف الرأس",
+                    modelCode: "رمز النموذج",
+                    skinId: "معرّف المظهر",
+                    headUnlocked: "حالة فتح الرأس",
+                    profileDisplayPermission: "صلاحية عرض الملف الشخصي",
+                    gender: "الجنس",
+                    male: "ذكر",
+                    female: "أنثى",
+                    friendsInCommon: "الأصدقاء المشتركون",
+                    followingCount: "عدد المتابَعين",
+                    followersCount: "عدد المتابعين",
+                    downloadCount: "عدد مرات التنزيل",
+                    moodIconCode: "رمز أيقونة الحالة المزاجية",
+                    unlockedMaterialsCount: "عدد العناصر المفتوحة",
+                    lastDownloadTime: "وقت آخر تنزيل",
+                    profileTimestamp: "الطابع الزمني للملف الشخصي"
+                }
+            },
+            en: {
+                title: "Advanced Account JSON Explorer",
+                subtitle: "Extract & parse all JSON data without exception",
+                discord: "Official Discord Channel",
+                searchBtn: "Fetch Data",
+                loading: "Processing and parsing complete JSON data...",
+                lvl: "Level",
+                country: "Country",
+                secDevice: "Device & Network Info",
+                devModel: "Device Model:",
+                devRam: "RAM Total:",
+                devSd: "SD Storage:",
+                devRes: "Resolution:",
+                devOs: "System OS:",
+                devId: "Device ID:",
+                secSecurity: "Security & Bindings",
+                secPwd: "Encrypted Auth Password:",
+                secCreated: "Created Time:",
+                secLogin: "Last Login:",
+                secFreeze: "Freeze Status:",
+                secSkins: "Skins & Avatar Details",
+                secPkg: "Packages & Unlocks",
+                pkgList: "Game Packages:",
+                matList: "Unlocked Material List:",
+                rawJson: "View Complete Raw JSON Data",
+                additionalProfileInfo: "Additional Profile Info",
+                extraFields: {
+                    popularity: "Popularity",
+                    closeUpload: "Close upload flag",
+                    closeMapUpload: "Close map upload flag",
+                    headFrameId: "Head frame ID",
+                    headId: "Head ID",
+                    modelCode: "Model code",
+                    skinId: "Skin ID",
+                    headUnlocked: "Head unlocked",
+                    profileDisplayPermission: "Profile display permission",
+                    gender: "Gender",
+                    male: "Male",
+                    female: "Female",
+                    friendsInCommon: "Friends in common",
+                    followingCount: "Following count",
+                    followersCount: "Followers count",
+                    downloadCount: "Download count",
+                    moodIconCode: "Mood icon code",
+                    unlockedMaterialsCount: "Unlocked materials count",
+                    lastDownloadTime: "Last download time",
+                    profileTimestamp: "Profile timestamp"
+                }
+            },
+            vi: {
+                title: "Trình Khám Phá JSON Tài Khoản Nâng Cao",
+                subtitle: "Trích xuất và phân tích toàn bộ dữ liệu JSON đầy đủ",
+                discord: "Kênh Discord Chính Thức",
+                searchBtn: "Lấy dữ liệu",
+                loading: "Đang xử lý và phân tích toàn bộ dữ liệu JSON...",
+                lvl: "Cấp độ",
+                country: "Quốc gia",
+                secDevice: "Thông tin Thiết bị & Mạng",
+                devModel: "Mẫu thiết bị:",
+                devRam: "Tổng RAM:",
+                devSd: "Thẻ nhớ SD:",
+                devRes: "Độ phân giải:",
+                devOs: "Hệ điều hành:",
+                devId: "Mã thiết bị:",
+                secSecurity: "Bảo mật & Liên kết",
+                secPwd: "Mật khẩu mã hóa Auth:",
+                secCreated: "Thời gian tạo:",
+                secLogin: "Lần đăng nhập cuối:",
+                secFreeze: "Trạng thái đóng băng:",
+                secSkins: "Trang phục & Avatar",
+                secPkg: "Gói ứng dụng & Mở khóa",
+                pkgList: "Gói ứng dụng Game:",
+                matList: "Vật phẩm đã mở khóa:",
+                rawJson: "Xem toàn bộ dữ liệu JSON thô",
+                additionalProfileInfo: "Thông tin hồ sơ bổ sung",
+                extraFields: {
+                    popularity: "Độ phổ biến",
+                    closeUpload: "Trạng thái đóng tải lên",
+                    closeMapUpload: "Trạng thái đóng tải bản đồ",
+                    headFrameId: "Mã khung đại diện",
+                    headId: "Mã đầu",
+                    modelCode: "Mã mẫu",
+                    skinId: "Mã trang phục",
+                    headUnlocked: "Trạng thái mở khóa kiểu đầu",
+                    profileDisplayPermission: "Quyền hiển thị hồ sơ",
+                    gender: "Giới tính",
+                    male: "Nam",
+                    female: "Nữ",
+                    friendsInCommon: "Bạn chung",
+                    followingCount: "Số người đang theo dõi",
+                    followersCount: "Số người theo dõi",
+                    downloadCount: "Số lượt tải xuống",
+                    moodIconCode: "Mã biểu tượng trạng thái",
+                    unlockedMaterialsCount: "Số vật phẩm đã mở khóa",
+                    lastDownloadTime: "Thời gian tải xuống gần nhất",
+                    profileTimestamp: "Thời điểm hồ sơ"
+                }
+            },
+            zh: {
+                title: "高级账户 JSON 数据浏览器",
+                subtitle: "完整提取并解析所有 JSON 数据",
+                discord: "官方 Discord 频道",
+                searchBtn: "获取数据",
+                loading: "正在处理并解析完整的 JSON 数据...",
+                lvl: "等级",
+                country: "国家/地区",
+                secDevice: "设备与网络信息",
+                devModel: "设备型号：",
+                devRam: "运行内存（RAM）：",
+                devSd: "外部存储：",
+                devRes: "屏幕分辨率：",
+                devOs: "操作系统：",
+                devId: "设备编号：",
+                secSecurity: "安全与账户绑定",
+                secPwd: "加密认证密码：",
+                secCreated: "创建时间：",
+                secLogin: "上次登录：",
+                secFreeze: "冻结状态：",
+                secSkins: "皮肤与外观详情",
+                secPkg: "游戏包与已解锁内容",
+                pkgList: "游戏应用包（Packages）：",
+                matList: "已解锁物品（Unlocked Items）：",
+                rawJson: "查看完整的原始 JSON 数据",
+                additionalProfileInfo: "其他资料信息",
+                extraFields: {
+                    popularity: "人气值",
+                    closeUpload: "关闭上传标记",
+                    closeMapUpload: "关闭地图上传标记",
+                    headFrameId: "头像框 ID",
+                    headId: "头部 ID",
+                    modelCode: "模型代码",
+                    skinId: "皮肤 ID",
+                    headUnlocked: "头部是否已解锁",
+                    profileDisplayPermission: "资料显示权限",
+                    gender: "性别",
+                    male: "男性",
+                    female: "女性",
+                    friendsInCommon: "共同好友数",
+                    followingCount: "关注人数",
+                    followersCount: "粉丝数",
+                    downloadCount: "下载次数",
+                    moodIconCode: "心情图标代码",
+                    unlockedMaterialsCount: "已解锁物品数量",
+                    lastDownloadTime: "上次下载时间",
+                    profileTimestamp: "资料时间戳"
+                }
+            },
+            "pt-BR": {
+                title: "Explorador Avançado de Dados JSON da Conta",
+                subtitle: "Consulte e organize os dados JSON da conta",
+                discord: "Canal Oficial do Discord",
+                searchBtn: "Buscar dados",
+                loading: "Processando os dados JSON...",
+                lvl: "Nível",
+                country: "País",
+                secDevice: "Informações do dispositivo e da conexão",
+                devModel: "Modelo do dispositivo:",
+                devRam: "Memória RAM:",
+                devSd: "Armazenamento externo:",
+                devRes: "Resolução da tela:",
+                devOs: "Sistema operacional:",
+                devId: "ID do dispositivo:",
+                secSecurity: "Segurança e contas vinculadas",
+                secPwd: "Senha de autenticação criptografada:",
+                secCreated: "Data de criação:",
+                secLogin: "Último acesso:",
+                secFreeze: "Status de bloqueio:",
+                secSkins: "Skins e detalhes do avatar",
+                secPkg: "Pacotes e recursos desbloqueados",
+                pkgList: "Pacotes do jogo:",
+                matList: "Itens desbloqueados:",
+                rawJson: "Ver todos os dados JSON originais",
+                additionalProfileInfo: "Informações adicionais do perfil",
+                extraFields: {
+                    popularity: "Popularidade",
+                    closeUpload: "Indicador de envio fechado",
+                    closeMapUpload: "Indicador de envio de mapas fechado",
+                    headFrameId: "ID da moldura do avatar",
+                    headId: "ID da cabeça",
+                    modelCode: "Código do modelo",
+                    skinId: "ID da skin",
+                    headUnlocked: "Cabeça desbloqueada",
+                    profileDisplayPermission: "Permissão de exibição do perfil",
+                    gender: "Gênero",
+                    male: "Masculino",
+                    female: "Feminino",
+                    friendsInCommon: "Amigos em comum",
+                    followingCount: "Seguindo",
+                    followersCount: "Seguidores",
+                    downloadCount: "Número de downloads",
+                    moodIconCode: "Código do ícone de humor",
+                    unlockedMaterialsCount: "Quantidade de itens desbloqueados",
+                    lastDownloadTime: "Data do último download",
+                    profileTimestamp: "Data e hora do perfil"
+                }
+            }
+        };
+
+        let currentLang = 'ar';
+        let currentExtraJson = null;
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const html = document.getElementById('htmlTag');
+            
+            if (lang === 'ar') {
+                html.setAttribute('dir', 'rtl');
+                html.setAttribute('lang', 'ar');
+            } else {
+                html.setAttribute('dir', 'ltr');
+                html.setAttribute('lang', lang);
+            }
+
+            ['ar', 'en', 'vi', 'zh', 'pt-BR'].forEach(l => {
+                const btn = document.getElementById(`btn-${l}`);
+                if (btn) {
+                    if (l === lang) {
+                        btn.className = "lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white";
+                    } else {
+                        btn.className = "lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white";
+                    }
+                }
+            });
+
+            const t = i18n[lang];
+            document.getElementById('txt-title').textContent = t.title;
+            document.getElementById('txt-subtitle').textContent = t.subtitle;
+            document.getElementById('txt-discord').textContent = t.discord;
+            document.getElementById('txt-searchBtn').textContent = t.searchBtn;
+            document.getElementById('txt-loading').textContent = t.loading;
+            document.getElementById('txt-lvl').textContent = t.lvl;
+            document.getElementById('txt-country').textContent = t.country;
+            document.getElementById('txt-sec-device').textContent = t.secDevice;
+            document.getElementById('txt-dev-model').textContent = t.devModel;
+            document.getElementById('txt-dev-ram').textContent = t.devRam;
+            document.getElementById('txt-dev-sd').textContent = t.devSd;
+            document.getElementById('txt-dev-res').textContent = t.devRes;
+            document.getElementById('txt-dev-os').textContent = t.devOs;
+            document.getElementById('txt-dev-id').textContent = t.devId;
+            document.getElementById('txt-sec-security').textContent = t.secSecurity;
+            document.getElementById('txt-sec-pwd').textContent = t.secPwd;
+            document.getElementById('txt-sec-created').textContent = t.secCreated;
+            document.getElementById('txt-sec-login').textContent = t.secLogin;
+            document.getElementById('txt-sec-freeze').textContent = t.secFreeze;
+            document.getElementById('txt-sec-skins').textContent = t.secSkins;
+            document.getElementById('txt-sec-pkg').textContent = t.secPkg;
+            document.getElementById('txt-pkg-list').textContent = t.pkgList;
+            document.getElementById('txt-mat-list').textContent = t.matList;
+            document.getElementById('txt-raw-json').textContent = t.rawJson;
+            document.getElementById('txt-additional-profile-info').textContent = t.additionalProfileInfo;
+            if (currentExtraJson) renderExtraInfo(currentExtraJson);
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return '---';
+            const date = new Date(timestamp * 1000);
+            const locale = currentLang === 'ar' ? 'ar-EG'
+                : currentLang === 'zh' ? 'zh-CN'
+                : currentLang === 'vi' ? 'vi-VN'
+                : currentLang === 'pt-BR' ? 'pt-BR' : 'en-US';
+            return date.toLocaleDateString(locale, { 
+                year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+            });
+        }
+
+        function intToIPLittleEndian(intIP) {
+            if (!intIP && intIP !== 0) return '---';
+            const b0 = intIP & 0xFF;
+            const b1 = (intIP >> 8) & 0xFF;
+            const b2 = (intIP >> 16) & 0xFF;
+            const b3 = (intIP >> 24) & 0xFF;
+            return `${b0}.${b1}.${b2}.${b3}`;
+        }
+
+        function formatGender(value) {
+            if (value === undefined || value === null || value === '') return value;
+            const gender = String(value).trim().toLowerCase();
+            if (['1', 'male', 'm', 'man', '♂', '男'].includes(gender)) return '♂';
+            if (['2', 'female', 'f', 'woman', '♀', '女'].includes(gender)) return '♀';
+            return value;
+        }
+
+        function updateGenderBadge(value) {
+            const badge = document.getElementById('genderBadge');
+            const symbol = formatGender(value);
+            if (symbol !== '♂' && symbol !== '♀') {
+                badge.className = 'hidden text-base font-bold';
+                badge.textContent = '';
+                badge.removeAttribute('aria-label');
+                badge.removeAttribute('title');
+                return;
+            }
+
+            const label = symbol === '♂'
+                ? i18n[currentLang].extraFields.male
+                : i18n[currentLang].extraFields.female;
+            badge.className = `text-base font-bold ${symbol === '♂' ? 'text-blue-400' : 'text-pink-400'}`;
+            badge.textContent = symbol;
+            badge.setAttribute('aria-label', label);
+            badge.title = label;
+        }
+
+        function renderExtraInfo(extraJson) {
+            currentExtraJson = extraJson;
+            const container = document.getElementById('extraInfoContainer');
+            const status = document.getElementById('extraStatus');
+            container.replaceChildren();
+
+            const profile = extraJson?.profile || {};
+            const role = profile.RoleInfo || {};
+            const relation = profile.relation || {};
+            const permission = profile.permission || {};
+            const labels = i18n[currentLang].extraFields;
+            updateGenderBadge(profile.gender);
+
+            const fields = [
+                [labels.popularity, extraJson?.popularity],
+                [labels.closeUpload, extraJson?.close_upload],
+                [labels.closeMapUpload, extraJson?.close_upload_map],
+                [labels.headFrameId, profile.head_frame_id],
+                [labels.headId, role.head_id],
+                [labels.modelCode, role.Model],
+                [labels.skinId, role.SkinID],
+                [labels.headUnlocked, profile.head_unlock],
+                [labels.profileDisplayPermission, permission.display],
+                [labels.gender, formatGender(profile.gender)],
+                [labels.friendsInCommon, relation.friend_eachother],
+                [labels.followingCount, relation.friend_attention],
+                [labels.followersCount, relation.friend_beattention],
+                [labels.downloadCount, profile.all_download_count],
+                [labels.moodIconCode, profile.mood_icon],
+                [labels.unlockedMaterialsCount, profile.mat_unlock_list && typeof profile.mat_unlock_list === 'object'
+                    ? Object.keys(profile.mat_unlock_list).length : undefined],
+                [labels.lastDownloadTime, profile.all_download_st ? formatDate(profile.all_download_st) : undefined],
+                [labels.profileTimestamp, profile._t_ ? formatDate(profile._t_) : undefined]
+            ];
+
+            let shown = 0;
+            for (const [label, value] of fields) {
+                if (value === undefined || value === null || value === '') continue;
+
+                const card = document.createElement('div');
+                card.className = 'p-3 bg-[#0d1117] rounded-lg border border-[#30363d] min-w-0';
+
+                const labelNode = document.createElement('div');
+                labelNode.className = 'text-gray-400 mb-1';
+                labelNode.textContent = label;
+
+                const valueNode = document.createElement('div');
+                const isGenderIcon = label === labels.gender && (value === '♂' || value === '♀');
+                valueNode.className = isGenderIcon
+                    ? `font-semibold text-2xl ${value === '♂' ? 'text-blue-400' : 'text-pink-400'}`
+                    : 'text-amber-300 font-semibold break-words';
+                if (isGenderIcon) {
+                    valueNode.setAttribute(
+                        'aria-label',
+                        value === '♂' ? labels.male : labels.female
+                    );
+                }
+                valueNode.textContent = String(value);
+
+                card.append(labelNode, valueNode);
+                container.appendChild(card);
+                shown++;
+            }
+
+            if (!shown) {
+                const empty = document.createElement('p');
+                empty.className = 'text-gray-500';
+                empty.textContent = 'Extra API returned no additional displayable fields.';
+                container.appendChild(empty);
+            }
+
+            status.textContent = 'Loaded';
+            status.className = 'text-xs text-emerald-400';
+        }
+
+        function renderExtraError(message) {
+            currentExtraJson = null;
+            updateGenderBadge(null);
+            const container = document.getElementById('extraInfoContainer');
+            const status = document.getElementById('extraStatus');
+            container.replaceChildren();
+            const error = document.createElement('p');
+            error.className = 'text-red-400';
+            error.textContent = `Extra API unavailable: ${message}`;
+            container.appendChild(error);
+            status.textContent = 'Unavailable';
+            status.className = 'text-xs text-red-400';
+        }
+
+        async function fetchUIDData() {
+            const uid = document.getElementById('uidInput').value.trim();
+            const loading = document.getElementById('loading');
+            const dataContainer = document.getElementById('dataContainer');
+            const errorMessage = document.getElementById('errorMessage');
+            updateGenderBadge(null);
+
+            if (!uid) {
+                alert('Please enter a UID!');
+                return;
+            }
+
+            loading.classList.remove('hidden');
+            dataContainer.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+
+            // 🔗 Link Worker chính
+            const url = `https://green-union-0538.my-api-proxy.workers.dev/?uid=${uid}`;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Failed to connect to API');
+                
+                const json = await response.json();
+
+                if (json.code !== 0 || !json.data) {
+                    throw new Error('UID not found or invalid response.');
+                }
+
+                try {
+                    // 🔗 Link Worker phụ (gọi thông tin bổ sung qua action)
+                    const extraResponse = await fetch(`https://green-union-0538.my-api-proxy.workers.dev/?action=capo&uin=${encodeURIComponent(uid)}`);
+                    if (!extraResponse.ok) throw new Error(`HTTP ${extraResponse.status}`);
+                    const extraJson = await extraResponse.json();
+                    if (extraJson.ret !== undefined && extraJson.ret !== 0) {
+                        throw new Error(`API returned code ${extraJson.ret}`);
+                    }
+                    renderExtraInfo(extraJson);
+                } catch (extraError) {
+                    console.warn('Extra API request failed:', extraError);
+                    renderExtraError(extraError.message || 'Request failed');
+                }
+
+                const d = json.data;
+                const p = d.profile || {};
+                const extra = d.extra || {};
+                const roleInfo = p.RoleInfo || {};
+
+                const avatarHeader = json.header || d.header || p.header || d.avatar || p.avatar || {};
+                const avatarUrl = typeof avatarHeader.url === 'string' ? avatarHeader.url : '';
+                const avatarImg = document.getElementById('playerAvatar');
+                const avatarFallback = document.getElementById('avatarFallback');
+                avatarImg.onerror = () => {
+                    avatarImg.classList.add('hidden');
+                    avatarFallback.classList.remove('hidden');
+                };
+                if (/^https?:\/\//i.test(avatarUrl)) {
+                    avatarImg.src = avatarUrl;
+                    avatarImg.classList.remove('hidden');
+                    avatarFallback.classList.add('hidden');
+                } else {
+                    avatarImg.removeAttribute('src');
+                    avatarImg.classList.add('hidden');
+                    avatarFallback.classList.remove('hidden');
+                }
+
+                document.getElementById('displayUid').textContent = `UID: ${json.query_uid}`;
+                document.getElementById('nickname').textContent = roleInfo.NickName || d.RoleInfo?.NickName || 'No Name';
+                document.getElementById('moodText').textContent = p.mood_text ? `"${p.mood_text}"` : 'No mood status';
+                document.getElementById('level').textContent = d.level || 0;
+                document.getElementById('country').textContent =
+                    extra.Country ?? extra.country ?? d.Country ?? p.Country ?? d.bind_country ?? p.country ?? 'N/A';
+                document.getElementById('minibean').textContent = d.minibean || 0;
+                document.getElementById('minicoin').textContent = d.minicoin || 0;
+
+                let deviceObj = {};
+                try { deviceObj = JSON.parse(extra.DeviceModel || '{}'); } catch(e) {}
+
+                document.getElementById('deviceModel').textContent = deviceObj.Model || 'N/A';
+                document.getElementById('deviceRam').textContent = deviceObj.RamTotal ? `${(parseInt(deviceObj.RamTotal) / 1024 / 1024).toFixed(2)} GB` : 'N/A';
+                document.getElementById('deviceSD').textContent = deviceObj.SDTotal ? `${(parseInt(deviceObj.SDTotal) / 1024 / 1024).toFixed(2)} GB` : 'N/A';
+                document.getElementById('deviceRes').textContent = (deviceObj.WindowWidth && deviceObj.WindowHeigh) ? `${deviceObj.WindowWidth}x${deviceObj.WindowHeigh}` : 'N/A';
+                document.getElementById('deviceOS').textContent = extra.DeviceSystem || 'N/A';
+                document.getElementById('deviceID').textContent = extra.DeviceID || 'N/A';
+                document.getElementById('lastLoginIP').textContent = intToIPLittleEndian(d.LastLoginIP);
+
+                let bindingsHtml = '';
+                if (extra.facebook) {
+                    bindingsHtml += `<div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center"><span class="text-gray-400">Facebook:</span><span class="text-blue-400 font-semibold">${extra.facebook.nickname || 'Linked'} (ID: ${extra.facebook.id})</span></div>`;
+                }
+                if (d.Email) {
+                    bindingsHtml += `<div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center"><span class="text-gray-400">Email:</span><span class="text-green-400">${d.Email}</span></div>`;
+                }
+                if (d.Phone) {
+                    bindingsHtml += `<div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center"><span class="text-gray-400">Phone:</span><span class="text-green-400">${d.Phone}</span></div>`;
+                }
+                if (!bindingsHtml) bindingsHtml = `<div class="p-2 bg-[#0d1117] rounded-lg text-gray-500 text-center">No External Bindings</div>`;
+                document.getElementById('bindingsContainer').innerHTML = bindingsHtml;
+
+                document.getElementById('authPwd').textContent = d.auth_pwd || 'N/A';
+                document.getElementById('createTime').textContent = formatDate(d.CreateTime);
+                document.getElementById('lastLogin').textContent = formatDate(d.LastLoginTime);
+                document.getElementById('isFreeze').textContent = d.isfreeze ? 'TRUE (Frozen)' : 'FALSE (Active)';
+                document.getElementById('isFreeze').className = d.isfreeze ? 'text-red-500 font-bold' : 'text-green-400 font-bold';
+
+                let skinsHtml = '';
+                if (roleInfo.AvatarSkin && Array.isArray(roleInfo.AvatarSkin)) {
+                    roleInfo.AvatarSkin.forEach(skin => {
+                        skinsHtml += `
+                            <div class="p-2 bg-[#0d1117] rounded-lg border border-[#30363d] flex justify-between items-center">
+                                <div><span class="text-white font-bold">Model ID: ${skin.ModelID}</span> <span class="text-gray-500">(Part: ${skin.Part})</span></div>
+                                <span class="text-xs text-blue-400">Author: ${skin.AuthorUin}</span>
+                            </div>`;
+                    });
+                } else {
+                    skinsHtml = '<p class="text-gray-500">No Custom Skins Found</p>';
+                }
+                document.getElementById('skinsContainer').innerHTML = skinsHtml;
+
+                let pkgHtml = '';
+                if (d.pkg && Array.isArray(d.pkg)) {
+                    d.pkg.forEach(p => {
+                        pkgHtml += `<span class="bg-blue-950/50 text-blue-400 border border-blue-800/50 px-2 py-0.5 rounded text-[10px] font-mono">${p}</span>`;
+                    });
+                }
+                document.getElementById('pkgContainer').innerHTML = pkgHtml || '<span class="text-gray-500">None</span>';
+
+                let unlocksHtml = '';
+                if (p.mat_unlock_list) {
+                    for (const matKey in p.mat_unlock_list) {
+                        unlocksHtml += `
+                            <div class="flex justify-between p-1.5 bg-[#0d1117] rounded text-[11px] font-mono">
+                                <span class="text-gray-400 truncate max-w-[200px]">${matKey}</span>
+                                <span class="text-emerald-400">${formatDate(p.mat_unlock_list[matKey])}</span>
+                            </div>`;
+                    }
+                }
+                document.getElementById('unlocksContainer').innerHTML = unlocksHtml || '<span class="text-gray-500">No unlocks found</span>';
+
+                document.getElementById('rawJson').textContent = JSON.stringify(json, null, 2);
+
+                dataContainer.classList.remove('hidden');
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('errorText').textContent = err.message || 'Error fetching JSON data.';
+                errorMessage.classList.remove('hidden');
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        setLanguage('ar');
+    </script>
+
+    <script>
+    (function(){
+        const canvas=document.getElementById('meteorCanvas');
+        if(!canvas) return;
+        const ctx=canvas.getContext('2d');
+        let W=window.innerWidth,H=window.innerHeight;
+        const meteors=[];
+        const COUNT=35,MAX_SPEED=5,MIN_SPEED=2,TAIL=0.6;
+
+        function resize(){
+            W=window.innerWidth;
+            H=window.innerHeight;
+            canvas.width=W;
+            canvas.height=H;
+        }
+
+        window.addEventListener('resize',resize);
+        resize();
+
+        class Meteor{
+            constructor(){this.reset();}
+            reset(){
+                this.x=Math.random()*W;
+                this.y=Math.random()*H*0.5-H;
+                this.len=20+Math.random()*40;
+                this.sx=(Math.random()-0.5)*2.5+1.5;
+                this.sy=Math.random()*MAX_SPEED+MIN_SPEED;
+                this.op=Math.random()*0.6+0.2;
+            }
+            update(){
+                this.x+=this.sx;
+                this.y+=this.sy;
+                if(this.x>W+100||this.y>H+100||this.x<-100||this.y<-100){
+                    this.reset();
+                    this.x=Math.random()*W;
+                    this.y=-Math.random()*80;
+                }
+            }
+            draw(){
+                const dx=-this.sx*this.len*TAIL;
+                const dy=-this.sy*this.len*TAIL;
+                const grad=ctx.createLinearGradient(this.x,this.y,this.x+dx,this.y+dy);
+                grad.addColorStop(0,`rgba(255,255,200,${this.op})`);
+                grad.addColorStop(1,'rgba(255,180,100,0)');
+                ctx.beginPath();
+                ctx.moveTo(this.x,this.y);
+                ctx.lineTo(this.x+dx,this.y+dy);
+                ctx.lineWidth=2.5;
+                ctx.strokeStyle=grad;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(this.x,this.y,2,0,Math.PI*2);
+                ctx.fillStyle=`rgba(255,210,130,${this.op+0.2})`;
+                ctx.fill();
+            }
+        }
+
+        for(let i=0;i<COUNT;i++) meteors.push(new Meteor());
+
+        function animate(){
+            ctx.clearRect(0,0,W,H);
+            for(const meteor of meteors){
+                meteor.update();
+                meteor.draw();
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    })();
+    </script>
+</body>
+</html>
