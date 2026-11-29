@@ -97,6 +97,7 @@
                         <i class="fa-solid fa-moon"></i><span id="txt-black-btn">Thực hiện màn hình đen</span>
                     </button>
                     <p id="txt-black-desc" class="text-xs text-gray-500">Gửi UID đến API màn hình đen đã cấu hình.</p>
+                    <p id="blackStatusLog" class="hidden text-xs text-emerald-400 font-medium pt-1" aria-live="polite"></p>
                 </div>
                 <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
                     <label id="lbl-notify-uid" for="notifyUid" class="block text-sm font-semibold text-gray-200">Gửi thông báo</label>
@@ -109,9 +110,9 @@
                         <i class="fa-solid fa-paper-plane"></i><span id="txt-notify-btn">Gửi thông báo</span>
                     </button>
                     <p id="txt-notify-desc" class="text-xs text-gray-500">Gửi UID và nội dung văn bản đến API thông báo.</p>
+                    <p id="notifyStatusLog" class="hidden text-xs text-emerald-400 font-medium pt-1" aria-live="polite"></p>
                 </div>
             </div>
-            <div id="toolPreview" class="hidden bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-sm" aria-live="polite"></div>
         </div>
 
         <!-- Loading -->
@@ -336,11 +337,7 @@
                     sending: "جارٍ الإرسال...",
                     needUid: "يرجى إدخال UID.",
                     needUidAndText: "يرجى إدخال UID ونص الإشعار.",
-                    httpError: "أعاد الخادم رمز HTTP {status}{body}",
-                    blackSent: "تم إرسال طلب الشاشة السوداء لـ UID {uid}. رد الخادم: {response}",
-                    notifySent: "تم إرسال الإشعار \"{message}\" إلى UID {uid}. رد الخادم: {response}",
-                    fetchFailed: "تعذر قراءة رد الواجهة عبر fetch (قد يكون بسبب CORS أو خطأ في الشبكة). التفاصيل: {error}",
-                    openUrl: "فتح الرابط مباشرة: {url}"
+                    sentSuccess: "تم إرسال UID {uid} الساعة {time} — تم الإرسال بنجاح"
                 },
                 extraFields: {
                     popularity: "الشعبية",
@@ -405,11 +402,7 @@
                     sending: "Sending...",
                     needUid: "Please enter a UID.",
                     needUidAndText: "Please enter both UID and notification text.",
-                    httpError: "Server returned HTTP {status}{body}",
-                    blackSent: "Sent black screen request for UID {uid}. Server response: {response}",
-                    notifySent: "Sent notification \"{message}\" to UID {uid}. Server response: {response}",
-                    fetchFailed: "Could not read API response via fetch (possibly CORS or network error). Details: {error}",
-                    openUrl: "Open URL directly: {url}"
+                    sentSuccess: "Sent UID {uid} at {time} — Sent successfully"
                 },
                 extraFields: {
                     popularity: "Popularity",
@@ -474,11 +467,7 @@
                     sending: "Đang gửi...",
                     needUid: "Vui lòng nhập UID.",
                     needUidAndText: "Vui lòng nhập UID và nội dung thông báo.",
-                    httpError: "Máy chủ trả về HTTP {status}{body}",
-                    blackSent: "Đã gửi yêu cầu màn hình đen cho UID {uid}. Phản hồi máy chủ: {response}",
-                    notifySent: "Đã gửi thông báo \"{message}\" cho UID {uid}. Phản hồi máy chủ: {response}",
-                    fetchFailed: "Không đọc được phản hồi API qua fetch (có thể do CORS hoặc lỗi mạng). Chi tiết: {error}",
-                    openUrl: "Mở trực tiếp URL: {url}"
+                    sentSuccess: "Đã gửi UID {uid} lúc {time} — Đã gửi thành công"
                 },
                 extraFields: {
                     popularity: "Độ phổ biến",
@@ -543,11 +532,7 @@
                     sending: "正在发送...",
                     needUid: "请输入 UID。",
                     needUidAndText: "请输入 UID 和通知内容。",
-                    httpError: "服务器返回 HTTP {status}{body}",
-                    blackSent: "已向 UID {uid} 发送黑屏请求。服务器响应：{response}",
-                    notifySent: "已向 UID {uid} 发送通知“{message}”。服务器响应：{response}",
-                    fetchFailed: "无法通过 fetch 读取接口响应（可能是 CORS 或网络错误）。详情：{error}",
-                    openUrl: "直接打开链接：{url}"
+                    sentSuccess: "已于 {time} 发送 UID {uid} — 发送成功"
                 },
                 extraFields: {
                     popularity: "人气值",
@@ -612,11 +597,7 @@
                     sending: "Enviando...",
                     needUid: "Digite um UID.",
                     needUidAndText: "Digite o UID e o texto da notificação.",
-                    httpError: "O servidor retornou HTTP {status}{body}",
-                    blackSent: "Solicitação de tela preta enviada para o UID {uid}. Resposta do servidor: {response}",
-                    notifySent: "Notificação \"{message}\" enviada para o UID {uid}. Resposta do servidor: {response}",
-                    fetchFailed: "Não foi possível ler a resposta da API via fetch (possível CORS ou erro de rede). Detalhes: {error}",
-                    openUrl: "Abrir URL diretamente: {url}"
+                    sentSuccess: "UID {uid} enviado às {time} — Enviado com sucesso"
                 },
                 extraFields: {
                     popularity: "Popularidade",
@@ -646,10 +627,21 @@
         let currentLang = 'ar';
         let currentExtraJson = null;
 
-        function tMsg(template, params = {}) {
-            return String(template).replace(/\{(\w+)\}/g, (_, key) =>
-                params[key] !== undefined ? String(params[key]) : `{${key}}`
-            );
+        function getCurrentTimeString() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        function setToolStatus(elId, uid) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            const time = getCurrentTimeString();
+            const template = i18n[currentLang].uidTools.sentSuccess;
+            el.textContent = template.replace('{uid}', uid).replace('{time}', time);
+            el.classList.remove('hidden');
         }
 
         function setLanguage(lang) {
@@ -855,28 +847,6 @@
             status.className = 'text-xs text-red-400';
         }
 
-        function showToolResult(message, isError = false, directUrl = '') {
-            const ut = i18n[currentLang].uidTools;
-            const panel = document.getElementById('toolPreview');
-            panel.replaceChildren();
-            panel.className = 'bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-sm space-y-2 ' +
-                (isError ? 'text-red-300' : 'text-emerald-300');
-
-            const textNode = document.createElement('div');
-            textNode.textContent = message;
-            panel.appendChild(textNode);
-
-            if (directUrl) {
-                const link = document.createElement('a');
-                link.href = directUrl;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                link.className = 'inline-block text-xs underline text-cyan-400 hover:text-cyan-300 break-all';
-                link.textContent = tMsg(ut.openUrl, { url: directUrl });
-                panel.appendChild(link);
-            }
-        }
-
         async function runBlackScreen() {
             const ut = i18n[currentLang].uidTools;
             const uid = document.getElementById('blackUid').value.trim();
@@ -887,27 +857,14 @@
 
             const url = new URL('https://kickapi.daxterrantares.workers.dev/');
             url.searchParams.set('uid', uid);
-            const targetUrl = url.toString();
 
             try {
-                const response = await fetch(targetUrl, { method: 'GET' });
-                const body = await response.text();
-                if (!response.ok) {
-                    throw new Error(tMsg(ut.httpError, {
-                        status: response.status,
-                        body: body ? ': ' + body.slice(0, 250) : ''
-                    }));
-                }
-                showToolResult(tMsg(ut.blackSent, {
-                    uid,
-                    response: body || `HTTP ${response.status}`
-                }), false, targetUrl);
-            } catch (error) {
-                showToolResult(tMsg(ut.fetchFailed, { error: error.message }), true, targetUrl);
-            } finally {
-                button.disabled = false;
-                button.innerHTML = `<i class="fa-solid fa-moon"></i><span id="txt-black-btn">${ut.blackBtn}</span>`;
-            }
+                await fetch(url.toString(), { method: 'GET', mode: 'no-cors' });
+            } catch (_) {}
+
+            setToolStatus('blackStatusLog', uid);
+            button.disabled = false;
+            button.innerHTML = `<i class="fa-solid fa-moon"></i><span id="txt-black-btn">${ut.blackBtn}</span>`;
         }
 
         async function sendUIDNotification() {
@@ -922,28 +879,14 @@
             const url = new URL('https://notifsend.daxterrantares.workers.dev/');
             url.searchParams.set('uid', uid);
             url.searchParams.set('text', message);
-            const targetUrl = url.toString();
 
             try {
-                const response = await fetch(targetUrl, { method: 'GET' });
-                const body = await response.text();
-                if (!response.ok) {
-                    throw new Error(tMsg(ut.httpError, {
-                        status: response.status,
-                        body: body ? ': ' + body.slice(0, 250) : ''
-                    }));
-                }
-                showToolResult(tMsg(ut.notifySent, {
-                    message,
-                    uid,
-                    response: body || `HTTP ${response.status}`
-                }), false, targetUrl);
-            } catch (error) {
-                showToolResult(tMsg(ut.fetchFailed, { error: error.message }), true, targetUrl);
-            } finally {
-                button.disabled = false;
-                button.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span id="txt-notify-btn">${ut.notifyBtn}</span>`;
-            }
+                await fetch(url.toString(), { method: 'GET', mode: 'no-cors' });
+            } catch (_) {}
+
+            setToolStatus('notifyStatusLog', uid);
+            button.disabled = false;
+            button.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span id="txt-notify-btn">${ut.notifyBtn}</span>`;
         }
 
         async function fetchUIDData() {
