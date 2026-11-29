@@ -87,6 +87,8 @@
                 <i class="fa-solid fa-screwdriver-wrench text-cyan-400"></i>
                 <span id="txt-uid-tools-title">Công cụ theo UID</span>
             </h2>
+
+            <!-- Hàng 1: 2 nút gửi 1 lần gốc -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
                     <label id="lbl-black-uid" for="blackUid" class="block text-sm font-semibold text-gray-200">Màn hình đen</label>
@@ -99,6 +101,7 @@
                     <p id="txt-black-desc" class="text-xs text-gray-500">Gửi UID đến API màn hình đen đã cấu hình.</p>
                     <p id="blackStatusLog" class="hidden text-xs text-emerald-400 font-medium pt-1" aria-live="polite"></p>
                 </div>
+
                 <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
                     <label id="lbl-notify-uid" for="notifyUid" class="block text-sm font-semibold text-gray-200">Gửi thông báo</label>
                     <input id="notifyUid" type="text" inputmode="numeric" placeholder="UID người nhận"
@@ -111,6 +114,96 @@
                     </button>
                     <p id="txt-notify-desc" class="text-xs text-gray-500">Gửi UID và nội dung văn bản đến API thông báo.</p>
                     <p id="notifyStatusLog" class="hidden text-xs text-emerald-400 font-medium pt-1" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <!-- Hàng 2: Thêm 2 nút chạy theo thời gian, nhiều UID, có nút Stop -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Màn hình đen theo thời gian (nhiều UID) -->
+                <div class="bg-[#0d1117] border border-cyan-500/30 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <label id="lbl-loop-black" for="loopBlackUids" class="block text-sm font-semibold text-cyan-300">Màn hình đen theo thời gian (Nhiều UID)</label>
+                        <span id="loopBlackTimerBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">0s</span>
+                    </div>
+                    <textarea id="loopBlackUids" rows="2" placeholder="Nhập nhiều UID (cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng)..."
+                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500 resize-y"></textarea>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label id="lbl-loop-black-dur" for="loopBlackDuration" class="block text-[11px] text-gray-400 mb-1">Thời gian chạy (giây)</label>
+                            <input id="loopBlackDuration" type="number" min="1" max="86400" value="30"
+                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label id="lbl-loop-black-int" for="loopBlackInterval" class="block text-[11px] text-gray-400 mb-1">Chu kỳ lặp mỗi lượt (giây)</label>
+                            <input id="loopBlackInterval" type="number" min="0.5" max="3600" step="0.5" value="2"
+                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="loopBlackStartBtn" type="button" onclick="startTimedBlack()"
+                            class="flex-1 bg-cyan-600 hover:bg-cyan-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i><span id="txt-loop-black-btn">Chạy màn hình đen</span>
+                        </button>
+                        <button id="loopBlackStopBtn" type="button" onclick="stopTimedBlack()" disabled
+                            class="bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-stop"></i><span id="txt-stop-black-btn">Stop</span>
+                        </button>
+                    </div>
+                    <p id="loopBlackStatusLog" class="hidden text-xs text-cyan-300 font-medium pt-1" aria-live="polite"></p>
+                </div>
+
+                <!-- Gửi thông báo theo thời gian (nhiều UID) -->
+                <div class="bg-[#0d1117] border border-indigo-500/30 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <label id="lbl-loop-notify" for="loopNotifyUids" class="block text-sm font-semibold text-indigo-300">Gửi thông báo theo thời gian (Nhiều UID)</label>
+                        <span id="loopNotifyTimerBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">0s</span>
+                    </div>
+                    <textarea id="loopNotifyUids" rows="2" placeholder="Nhập nhiều UID người nhận (cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng)..."
+                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500 resize-y"></textarea>
+                    <input id="loopNotifyText" type="text" maxlength="500" placeholder="Nhập nội dung thông báo..."
+                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label id="lbl-loop-notify-dur" for="loopNotifyDuration" class="block text-[11px] text-gray-400 mb-1">Thời gian chạy (giây)</label>
+                            <input id="loopNotifyDuration" type="number" min="1" max="86400" value="30"
+                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label id="lbl-loop-notify-int" for="loopNotifyInterval" class="block text-[11px] text-gray-400 mb-1">Chu kỳ lặp mỗi lượt (giây)</label>
+                            <input id="loopNotifyInterval" type="number" min="0.5" max="3600" step="0.5" value="2"
+                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="loopNotifyStartBtn" type="button" onclick="startTimedNotify()"
+                            class="flex-1 bg-indigo-600 hover:bg-indigo-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i><span id="txt-loop-notify-btn">Chạy gửi thông báo</span>
+                        </button>
+                        <button id="loopNotifyStopBtn" type="button" onclick="stopTimedNotify()" disabled
+                            class="bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-stop"></i><span id="txt-stop-notify-btn">Stop</span>
+                        </button>
+                    </div>
+                    <p id="loopNotifyStatusLog" class="hidden text-xs text-indigo-300 font-medium pt-1" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <!-- Lịch sử gửi lệnh + Nút Clear -->
+            <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2 border-b border-[#30363d] pb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-amber-300">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span id="txt-history-title">Lịch sử gửi lệnh</span>
+                        <span id="historyCountBadge" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-mono text-[11px]">0</span>
+                    </div>
+                    <button id="clearHistoryBtn" type="button" onclick="clearCommandHistory()"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span id="txt-clear-history">Clear</span>
+                    </button>
+                </div>
+                <div id="commandHistoryList" class="space-y-1.5 max-h-56 overflow-y-auto text-xs font-mono">
+                    <p id="txt-history-empty" class="text-gray-500 font-sans">Chưa có lịch sử gửi lệnh nào.</p>
                 </div>
             </div>
         </div>
@@ -296,6 +389,8 @@
     </div>
 
     <script>
+        const PROXY_BASE = "https://green-union-0538.my-api-proxy.workers.dev/";
+
         const i18n = {
             ar: {
                 title: "مستعرض بيانات الحساب المتقدم",
@@ -334,9 +429,25 @@
                     notifyTextPlaceholder: "أدخل نص الإشعار...",
                     notifyBtn: "إرسال الإشعار",
                     notifyDesc: "إرسال UID والنص إلى واجهة الإشعارات.",
+                    loopBlackLabel: "الشاشة السوداء حسب الوقت (عدة UID)",
+                    loopBlackPlaceholder: "أدخل عدة UID (مفصولة بفاصلة أو مسافة أو سطر جديد)...",
+                    loopNotifyLabel: "إرسال إشعار حسب الوقت (عدة UID)",
+                    loopNotifyPlaceholder: "أدخل عدة UID للمستلمين...",
+                    durationLabel: "مدة التشغيل (ثانية)",
+                    intervalLabel: "فاصل التكرار لكل دورة (ثانية)",
+                    startBlackBtn: "بدء الشاشة السوداء",
+                    startNotifyBtn: "بدء إرسال الإشعار",
+                    stopBtn: "إيقاف",
+                    stoppedMsg: "تم الإيقاف يدويًا ({count} عملية)",
+                    finishedMsg: "انتهى الوقت المحدد ({count} عملية)",
+                    runningMsg: "قيد التشغيل ({remain}ث متبقية) — {uid}",
+                    historyTitle: "سجل تنفيذ الأوامر",
+                    historyEmpty: "لا يوجد سجل تنفيذ حتى الآن.",
+                    clearBtn: "مسح",
                     sending: "جارٍ الإرسال...",
                     needUid: "يرجى إدخال UID.",
                     needUidAndText: "يرجى إدخال UID ونص الإشعار.",
+                    needDuration: "يرجى إدخال مدة صحيحة بالثواني.",
                     sentSuccess: "تم إرسال UID {uid} الساعة {time} — تم الإرسال بنجاح"
                 },
                 extraFields: {
@@ -399,9 +510,25 @@
                     notifyTextPlaceholder: "Enter notification text...",
                     notifyBtn: "Send Notification",
                     notifyDesc: "Send UID and text message to the notification API.",
+                    loopBlackLabel: "Timed Black Screen (Multiple UIDs)",
+                    loopBlackPlaceholder: "Enter multiple UIDs (comma, space, or newline separated)...",
+                    loopNotifyLabel: "Timed Notification (Multiple UIDs)",
+                    loopNotifyPlaceholder: "Enter multiple recipient UIDs...",
+                    durationLabel: "Run duration (seconds)",
+                    intervalLabel: "Cycle interval (seconds)",
+                    startBlackBtn: "Run Timed Black Screen",
+                    startNotifyBtn: "Run Timed Notification",
+                    stopBtn: "Stop",
+                    stoppedMsg: "Stopped manually ({count} dispatches)",
+                    finishedMsg: "Duration completed ({count} dispatches)",
+                    runningMsg: "Running ({remain}s left) — UID {uid}",
+                    historyTitle: "Command Execution History",
+                    historyEmpty: "No command history yet.",
+                    clearBtn: "Clear",
                     sending: "Sending...",
                     needUid: "Please enter a UID.",
                     needUidAndText: "Please enter both UID and notification text.",
+                    needDuration: "Please enter a valid duration in seconds.",
                     sentSuccess: "Sent UID {uid} at {time} — Sent successfully"
                 },
                 extraFields: {
@@ -464,9 +591,25 @@
                     notifyTextPlaceholder: "Nhập văn bản thông báo...",
                     notifyBtn: "Gửi thông báo",
                     notifyDesc: "Gửi UID và nội dung văn bản đến API thông báo.",
+                    loopBlackLabel: "Màn hình đen theo thời gian (Nhiều UID)",
+                    loopBlackPlaceholder: "Nhập nhiều UID (cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng)...",
+                    loopNotifyLabel: "Gửi thông báo theo thời gian (Nhiều UID)",
+                    loopNotifyPlaceholder: "Nhập nhiều UID người nhận...",
+                    durationLabel: "Thời gian chạy (giây)",
+                    intervalLabel: "Chu kỳ lặp mỗi lượt (giây)",
+                    startBlackBtn: "Chạy màn hình đen",
+                    startNotifyBtn: "Chạy gửi thông báo",
+                    stopBtn: "Stop",
+                    stoppedMsg: "Đã dừng thủ công ({count} lượt gửi)",
+                    finishedMsg: "Đã hết thời gian chạy ({count} lượt gửi)",
+                    runningMsg: "Đang chạy (còn {remain}s) — UID {uid}",
+                    historyTitle: "Lịch sử gửi lệnh",
+                    historyEmpty: "Chưa có lịch sử gửi lệnh nào.",
+                    clearBtn: "Clear",
                     sending: "Đang gửi...",
                     needUid: "Vui lòng nhập UID.",
                     needUidAndText: "Vui lòng nhập UID và nội dung thông báo.",
+                    needDuration: "Vui lòng nhập thời gian chạy hợp lệ (tính bằng giây).",
                     sentSuccess: "Đã gửi UID {uid} lúc {time} — Đã gửi thành công"
                 },
                 extraFields: {
@@ -529,9 +672,25 @@
                     notifyTextPlaceholder: "输入通知文本...",
                     notifyBtn: "发送通知",
                     notifyDesc: "将 UID 和文本内容发送到通知接口。",
+                    loopBlackLabel: "定时黑屏（多 UID）",
+                    loopBlackPlaceholder: "输入多个 UID（支持逗号、空格或换行分隔）...",
+                    loopNotifyLabel: "定时发送通知（多 UID）",
+                    loopNotifyPlaceholder: "输入多个接收者 UID...",
+                    durationLabel: "运行时长（秒）",
+                    intervalLabel: "每轮间隔（秒）",
+                    startBlackBtn: "开始定时黑屏",
+                    startNotifyBtn: "开始定时通知",
+                    stopBtn: "停止",
+                    stoppedMsg: "已手动停止（共发送 {count} 次）",
+                    finishedMsg: "运行时间已结束（共发送 {count} 次）",
+                    runningMsg: "运行中（剩余 {remain}秒）— UID {uid}",
+                    historyTitle: "指令发送历史",
+                    historyEmpty: "暂无发送记录。",
+                    clearBtn: "清除",
                     sending: "正在发送...",
                     needUid: "请输入 UID。",
                     needUidAndText: "请输入 UID 和通知内容。",
+                    needDuration: "请输入有效的秒数时长。",
                     sentSuccess: "已于 {time} 发送 UID {uid} — 发送成功"
                 },
                 extraFields: {
@@ -552,58 +711,74 @@
                     followersCount: "粉丝数",
                     downloadCount: "下载次数",
                     moodIconCode: "心情图标代码",
-                    unlockedMaterialsCount: "已解锁物品数量",
-                    lastDownloadTime: "上次下载时间",
+                    unlockedMaterialsCount: "已解锁物品数",
+                    lastDownloadTime: "最后下载时间",
                     profileTimestamp: "资料时间戳"
                 }
             },
             "pt-BR": {
-                title: "Explorador Avançado de Dados JSON da Conta",
-                subtitle: "Consulte e organize os dados JSON da conta",
+                title: "Explorador Avançado de JSON de Conta",
+                subtitle: "Extrair e analisar todos os dados JSON completos",
                 discord: "Canal Oficial do Discord",
-                searchBtn: "Buscar dados",
-                loading: "Processando os dados JSON...",
+                searchBtn: "Buscar Dados",
+                loading: "Processando e analisando todos os dados JSON...",
                 lvl: "Nível",
                 country: "País",
-                secDevice: "Informações do dispositivo e da conexão",
-                devModel: "Modelo do dispositivo:",
-                devRam: "Memória RAM:",
-                devSd: "Armazenamento externo:",
-                devRes: "Resolução da tela:",
-                devOs: "Sistema operacional:",
-                devId: "ID do dispositivo:",
-                secSecurity: "Segurança e contas vinculadas",
-                secPwd: "Senha de autenticação criptografada:",
-                secCreated: "Data de criação:",
-                secLogin: "Último acesso:",
-                secFreeze: "Status de bloqueio:",
-                secSkins: "Skins e detalhes do avatar",
-                secPkg: "Pacotes e recursos desbloqueados",
-                pkgList: "Pacotes do jogo:",
-                matList: "Itens desbloqueados:",
-                rawJson: "Ver todos os dados JSON originais",
-                additionalProfileInfo: "Informações adicionais do perfil",
+                secDevice: "Informações de Dispositivo e Rede",
+                devModel: "Modelo do Dispositivo:",
+                devRam: "RAM Total:",
+                devSd: "Armazenamento SD:",
+                devRes: "Resolução:",
+                devOs: "Sistema Operacional:",
+                devId: "ID do Dispositivo:",
+                secSecurity: "Segurança e Vinculações",
+                secPwd: "Senha Auth Criptografada:",
+                secCreated: "Data de Criação:",
+                secLogin: "Último Login:",
+                secFreeze: "Status de Congelamento:",
+                secSkins: "Skins e Detalhes do Avatar",
+                secPkg: "Pacotes e Desbloqueios",
+                pkgList: "Pacotes do Jogo:",
+                matList: "Itens Desbloqueados:",
+                rawJson: "Ver Dados JSON Brutos Completos",
+                additionalProfileInfo: "Informações Adicionais do Perfil",
                 uidTools: {
                     sectionTitle: "Ferramentas por UID",
-                    blackLabel: "Tela preta",
+                    blackLabel: "Tela Preta",
                     blackPlaceholder: "Digite o UID",
-                    blackBtn: "Executar tela preta",
-                    blackDesc: "Envia o UID para a API de tela preta configurada.",
-                    notifyLabel: "Enviar notificação",
+                    blackBtn: "Executar Tela Preta",
+                    blackDesc: "Enviar UID para a API de tela preta configurada.",
+                    notifyLabel: "Enviar Notificação",
                     notifyUidPlaceholder: "UID do destinatário",
                     notifyTextPlaceholder: "Digite o texto da notificação...",
-                    notifyBtn: "Enviar notificação",
-                    notifyDesc: "Envia o UID e o texto para a API de notificação.",
+                    notifyBtn: "Enviar Notificação",
+                    notifyDesc: "Enviar UID e texto para a API de notificações.",
+                    loopBlackLabel: "Tela Preta por Tempo (Vários UIDs)",
+                    loopBlackPlaceholder: "Digite vários UIDs (separados por vírgula, espaço ou linha)...",
+                    loopNotifyLabel: "Notificação por Tempo (Vários UIDs)",
+                    loopNotifyPlaceholder: "Digite vários UIDs de destinatários...",
+                    durationLabel: "Duração (segundos)",
+                    intervalLabel: "Intervalo do ciclo (segundos)",
+                    startBlackBtn: "Iniciar Tela Preta",
+                    startNotifyBtn: "Iniciar Notificação",
+                    stopBtn: "Parar",
+                    stoppedMsg: "Parado manualmente ({count} envios)",
+                    finishedMsg: "Tempo encerrado ({count} envios)",
+                    runningMsg: "Executando ({remain}s restantes) — UID {uid}",
+                    historyTitle: "Histórico de Comandos",
+                    historyEmpty: "Nenhum comando no histórico ainda.",
+                    clearBtn: "Limpar",
                     sending: "Enviando...",
                     needUid: "Digite um UID.",
                     needUidAndText: "Digite o UID e o texto da notificação.",
+                    needDuration: "Digite uma duração válida em segundos.",
                     sentSuccess: "UID {uid} enviado às {time} — Enviado com sucesso"
                 },
                 extraFields: {
                     popularity: "Popularidade",
-                    closeUpload: "Indicador de envio fechado",
-                    closeMapUpload: "Indicador de envio de mapas fechado",
-                    headFrameId: "ID da moldura do avatar",
+                    closeUpload: "Bloqueio de envio",
+                    closeMapUpload: "Bloqueio de envio de mapa",
+                    headFrameId: "ID da moldura",
                     headId: "ID da cabeça",
                     modelCode: "Código do modelo",
                     skinId: "ID da skin",
@@ -615,502 +790,490 @@
                     friendsInCommon: "Amigos em comum",
                     followingCount: "Seguindo",
                     followersCount: "Seguidores",
-                    downloadCount: "Número de downloads",
+                    downloadCount: "Downloads",
                     moodIconCode: "Código do ícone de humor",
-                    unlockedMaterialsCount: "Quantidade de itens desbloqueados",
-                    lastDownloadTime: "Data do último download",
-                    profileTimestamp: "Data e hora do perfil"
+                    unlockedMaterialsCount: "Materiais desbloqueados",
+                    lastDownloadTime: "Último download",
+                    profileTimestamp: "Timestamp do perfil"
                 }
             }
         };
 
-        let currentLang = 'ar';
-        let currentExtraJson = null;
+        let currentLang = "ar";
+        const commandHistory = [];
 
-        function getCurrentTimeString() {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            const ss = String(now.getSeconds()).padStart(2, '0');
-            return `${hh}:${mm}:${ss}`;
+        const timedRunners = {
+            black: { running: false, stopRequested: false, countdownId: null, sleepTimerId: null },
+            notify: { running: false, stopRequested: false, countdownId: null, sleepTimerId: null }
+        };
+
+        function formatNowTime() {
+            return new Date().toLocaleTimeString([], { hour12: false });
         }
 
-        function setToolStatus(elId, uid) {
-            const el = document.getElementById(elId);
-            if (!el) return;
-            const time = getCurrentTimeString();
-            const template = i18n[currentLang].uidTools.sentSuccess;
-            el.textContent = template.replace('{uid}', uid).replace('{time}', time);
-            el.classList.remove('hidden');
+        function parseUidList(rawValue) {
+            return Array.from(
+                new Set(
+                    String(rawValue || "")
+                        .split(/[\s,;\n\r\t]+/)
+                        .map((item) => item.trim())
+                        .filter(Boolean)
+                )
+            );
         }
 
-        function setLanguage(lang) {
-            currentLang = lang;
-            const html = document.getElementById('htmlTag');
-            
-            if (lang === 'ar') {
-                html.setAttribute('dir', 'rtl');
-                html.setAttribute('lang', 'ar');
-            } else {
-                html.setAttribute('dir', 'ltr');
-                html.setAttribute('lang', lang);
+        function appendCommandHistory(entry) {
+            commandHistory.unshift({
+                time: formatNowTime(),
+                ...entry
+            });
+            if (commandHistory.length > 200) {
+                commandHistory.length = 200;
+            }
+            renderCommandHistory();
+        }
+
+        function clearCommandHistory() {
+            commandHistory.length = 0;
+            renderCommandHistory();
+        }
+
+        function renderCommandHistory() {
+            const ut = i18n[currentLang].uidTools;
+            const listEl = document.getElementById("commandHistoryList");
+            const countEl = document.getElementById("historyCountBadge");
+            if (!listEl) return;
+
+            if (countEl) {
+                countEl.textContent = String(commandHistory.length);
             }
 
-            ['ar', 'en', 'vi', 'zh', 'pt-BR'].forEach(l => {
-                const btn = document.getElementById(`btn-${l}`);
-                if (btn) {
-                    if (l === lang) {
-                        btn.className = "lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white";
-                    } else {
-                        btn.className = "lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white";
-                    }
-                }
-            });
-
-            const t = i18n[lang];
-            const ut = t.uidTools;
-            document.getElementById('txt-title').textContent = t.title;
-            document.getElementById('txt-subtitle').textContent = t.subtitle;
-            document.getElementById('txt-discord').textContent = t.discord;
-            document.getElementById('txt-searchBtn').textContent = t.searchBtn;
-            document.getElementById('txt-loading').textContent = t.loading;
-            document.getElementById('txt-lvl').textContent = t.lvl;
-            document.getElementById('txt-country').textContent = t.country;
-            document.getElementById('txt-sec-device').textContent = t.secDevice;
-            document.getElementById('txt-dev-model').textContent = t.devModel;
-            document.getElementById('txt-dev-ram').textContent = t.devRam;
-            document.getElementById('txt-dev-sd').textContent = t.devSd;
-            document.getElementById('txt-dev-res').textContent = t.devRes;
-            document.getElementById('txt-dev-os').textContent = t.devOs;
-            document.getElementById('txt-dev-id').textContent = t.devId;
-            document.getElementById('txt-sec-security').textContent = t.secSecurity;
-            document.getElementById('txt-sec-pwd').textContent = t.secPwd;
-            document.getElementById('txt-sec-created').textContent = t.secCreated;
-            document.getElementById('txt-sec-login').textContent = t.secLogin;
-            document.getElementById('txt-sec-freeze').textContent = t.secFreeze;
-            document.getElementById('txt-sec-skins').textContent = t.secSkins;
-            document.getElementById('txt-sec-pkg').textContent = t.secPkg;
-            document.getElementById('txt-pkg-list').textContent = t.pkgList;
-            document.getElementById('txt-mat-list').textContent = t.matList;
-            document.getElementById('txt-raw-json').textContent = t.rawJson;
-            document.getElementById('txt-additional-profile-info').textContent = t.additionalProfileInfo;
-
-            document.getElementById('txt-uid-tools-title').textContent = ut.sectionTitle;
-            document.getElementById('lbl-black-uid').textContent = ut.blackLabel;
-            document.getElementById('blackUid').placeholder = ut.blackPlaceholder;
-            document.getElementById('txt-black-btn').textContent = ut.blackBtn;
-            document.getElementById('txt-black-desc').textContent = ut.blackDesc;
-            document.getElementById('lbl-notify-uid').textContent = ut.notifyLabel;
-            document.getElementById('notifyUid').placeholder = ut.notifyUidPlaceholder;
-            document.getElementById('notifyText').placeholder = ut.notifyTextPlaceholder;
-            document.getElementById('txt-notify-btn').textContent = ut.notifyBtn;
-            document.getElementById('txt-notify-desc').textContent = ut.notifyDesc;
-
-            if (currentExtraJson) renderExtraInfo(currentExtraJson);
-        }
-
-        function formatDate(timestamp) {
-            if (!timestamp) return '---';
-            const date = new Date(timestamp * 1000);
-            const locale = currentLang === 'ar' ? 'ar-EG'
-                : currentLang === 'zh' ? 'zh-CN'
-                : currentLang === 'vi' ? 'vi-VN'
-                : currentLang === 'pt-BR' ? 'pt-BR' : 'en-US';
-            return date.toLocaleDateString(locale, { 
-                year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
-            });
-        }
-
-        function intToIPLittleEndian(intIP) {
-            if (!intIP && intIP !== 0) return '---';
-            const b0 = intIP & 0xFF;
-            const b1 = (intIP >> 8) & 0xFF;
-            const b2 = (intIP >> 16) & 0xFF;
-            const b3 = (intIP >> 24) & 0xFF;
-            return `${b0}.${b1}.${b2}.${b3}`;
-        }
-
-        function formatGender(value) {
-            if (value === undefined || value === null || value === '') return value;
-            const gender = String(value).trim().toLowerCase();
-            if (['1', 'male', 'm', 'man', '♂', '男'].includes(gender)) return '♂';
-            if (['2', 'female', 'f', 'woman', '♀', '女'].includes(gender)) return '♀';
-            return value;
-        }
-
-        function updateGenderBadge(value) {
-            const badge = document.getElementById('genderBadge');
-            const symbol = formatGender(value);
-            if (symbol !== '♂' && symbol !== '♀') {
-                badge.className = 'hidden text-base font-bold';
-                badge.textContent = '';
-                badge.removeAttribute('aria-label');
-                badge.removeAttribute('title');
+            if (commandHistory.length === 0) {
+                listEl.innerHTML = `<p id="txt-history-empty" class="text-gray-500 font-sans">${ut.historyEmpty}</p>`;
                 return;
             }
 
-            const label = symbol === '♂'
-                ? i18n[currentLang].extraFields.male
-                : i18n[currentLang].extraFields.female;
-            badge.className = `text-base font-bold ${symbol === '♂' ? 'text-blue-400' : 'text-pink-400'}`;
-            badge.textContent = symbol;
-            badge.setAttribute('aria-label', label);
-            badge.title = label;
+            listEl.innerHTML = commandHistory.map((item) => {
+                const badgeColor = item.mode === "black"
+                    ? "bg-gray-700/80 text-gray-200"
+                    : "bg-blue-600/25 text-blue-300";
+                const statusColor = item.ok ? "text-emerald-400" : "text-amber-300";
+                const textPreview = item.text ? ` | "${item.text}"` : "";
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-[#161b22] border border-[#30363d]/70 rounded-lg px-3 py-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-gray-500 shrink-0">[${item.time}]</span>
+                            <span class="px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${badgeColor}">${item.label}</span>
+                            <span class="text-white font-semibold truncate">UID: ${item.uid}${textPreview}</span>
+                        </div>
+                        <span class="${statusColor} shrink-0">${item.status}</span>
+                    </div>
+                `;
+            }).join("");
         }
 
-        function renderExtraInfo(extraJson) {
-            currentExtraJson = extraJson;
-            const container = document.getElementById('extraInfoContainer');
-            const status = document.getElementById('extraStatus');
-            container.replaceChildren();
-
-            const profile = extraJson?.profile || {};
-            const role = profile.RoleInfo || {};
-            const relation = profile.relation || {};
-            const permission = profile.permission || {};
-            const labels = i18n[currentLang].extraFields;
-            updateGenderBadge(profile.gender);
-
-            const fields = [
-                [labels.popularity, extraJson?.popularity],
-                [labels.closeUpload, extraJson?.close_upload],
-                [labels.closeMapUpload, extraJson?.close_upload_map],
-                [labels.headFrameId, profile.head_frame_id],
-                [labels.headId, role.head_id],
-                [labels.modelCode, role.Model],
-                [labels.skinId, role.SkinID],
-                [labels.headUnlocked, profile.head_unlock],
-                [labels.profileDisplayPermission, permission.display],
-                [labels.gender, formatGender(profile.gender)],
-                [labels.friendsInCommon, relation.friend_eachother],
-                [labels.followingCount, relation.friend_attention],
-                [labels.followersCount, relation.friend_beattention],
-                [labels.downloadCount, profile.all_download_count],
-                [labels.moodIconCode, profile.mood_icon],
-                [labels.unlockedMaterialsCount, profile.mat_unlock_list && typeof profile.mat_unlock_list === 'object'
-                    ? Object.keys(profile.mat_unlock_list).length : undefined],
-                [labels.lastDownloadTime, profile.all_download_st ? formatDate(profile.all_download_st) : undefined],
-                [labels.profileTimestamp, profile._t_ ? formatDate(profile._t_) : undefined]
-            ];
-
-            let shown = 0;
-            for (const [label, value] of fields) {
-                if (value === undefined || value === null || value === '') continue;
-
-                const card = document.createElement('div');
-                card.className = 'p-3 bg-[#0d1117] rounded-lg border border-[#30363d] min-w-0';
-
-                const labelNode = document.createElement('div');
-                labelNode.className = 'text-gray-400 mb-1';
-                labelNode.textContent = label;
-
-                const valueNode = document.createElement('div');
-                const isGenderIcon = label === labels.gender && (value === '♂' || value === '♀');
-                valueNode.className = isGenderIcon
-                    ? `font-semibold text-2xl ${value === '♂' ? 'text-blue-400' : 'text-pink-400'}`
-                    : 'text-amber-300 font-semibold break-words';
-                if (isGenderIcon) {
-                    valueNode.setAttribute(
-                        'aria-label',
-                        value === '♂' ? labels.male : labels.female
-                    );
-                }
-                valueNode.textContent = String(value);
-
-                card.append(labelNode, valueNode);
-                container.appendChild(card);
-                shown++;
+        async function dispatchProxyAction({ action, uid, text = "" }) {
+            const url = new URL(PROXY_BASE);
+            url.searchParams.set("action", action);
+            url.searchParams.set("uid", uid);
+            if (action === "notify" && text) {
+                url.searchParams.set("text", text);
             }
 
-            if (!shown) {
-                const empty = document.createElement('p');
-                empty.className = 'text-gray-500';
-                empty.textContent = 'Extra API returned no additional displayable fields.';
-                container.appendChild(empty);
+            try {
+                const res = await fetch(url.toString(), { method: "GET" });
+                const body = await res.text();
+                return { ok: res.ok, statusCode: res.status, body };
+            } catch (err) {
+                return { ok: false, statusCode: 0, body: err && err.message ? err.message : "Network error" };
             }
-
-            status.textContent = 'Loaded';
-            status.className = 'text-xs text-emerald-400';
         }
 
-        function renderExtraError(message) {
-            currentExtraJson = null;
-            updateGenderBadge(null);
-            const container = document.getElementById('extraInfoContainer');
-            const status = document.getElementById('extraStatus');
-            container.replaceChildren();
-            const error = document.createElement('p');
-            error.className = 'text-red-400';
-            error.textContent = `Extra API unavailable: ${message}`;
-            container.appendChild(error);
-            status.textContent = 'Unavailable';
-            status.className = 'text-xs text-red-400';
+        function setToolStatus(elId, uid) {
+            const ut = i18n[currentLang].uidTools;
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.textContent = ut.sentSuccess
+                .replace("{uid}", uid)
+                .replace("{time}", formatNowTime());
+            el.classList.remove("hidden");
         }
 
         async function runBlackScreen() {
             const ut = i18n[currentLang].uidTools;
-            const uid = document.getElementById('blackUid').value.trim();
+            const uid = document.getElementById("blackUid").value.trim();
             if (!uid) { alert(ut.needUid); return; }
-            const button = document.getElementById('blackActionBtn');
+            const button = document.getElementById("blackActionBtn");
             button.disabled = true;
             button.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${ut.sending}</span>`;
 
-            const url = new URL('https://kickapi.daxterrantares.workers.dev/');
-            url.searchParams.set('uid', uid);
+            const result = await dispatchProxyAction({ action: "black", uid });
+            setToolStatus("blackStatusLog", uid);
+            appendCommandHistory({
+                mode: "black",
+                label: ut.blackLabel,
+                uid,
+                ok: result.ok,
+                status: result.ok ? `OK (${result.statusCode})` : `HTTP ${result.statusCode || "ERR"}`
+            });
 
-            try {
-                await fetch(url.toString(), { method: 'GET', mode: 'no-cors' });
-            } catch (_) {}
-
-            setToolStatus('blackStatusLog', uid);
             button.disabled = false;
             button.innerHTML = `<i class="fa-solid fa-moon"></i><span id="txt-black-btn">${ut.blackBtn}</span>`;
         }
 
         async function sendUIDNotification() {
             const ut = i18n[currentLang].uidTools;
-            const uid = document.getElementById('notifyUid').value.trim();
-            const message = document.getElementById('notifyText').value.trim();
+            const uid = document.getElementById("notifyUid").value.trim();
+            const message = document.getElementById("notifyText").value.trim();
             if (!uid || !message) { alert(ut.needUidAndText); return; }
-            const button = document.getElementById('notifyActionBtn');
+            const button = document.getElementById("notifyActionBtn");
             button.disabled = true;
             button.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${ut.sending}</span>`;
 
-            const url = new URL('https://notifsend.daxterrantares.workers.dev/');
-            url.searchParams.set('uid', uid);
-            url.searchParams.set('text', message);
+            const result = await dispatchProxyAction({ action: "notify", uid, text: message });
+            setToolStatus("notifyStatusLog", uid);
+            appendCommandHistory({
+                mode: "notify",
+                label: ut.notifyLabel,
+                uid,
+                text: message,
+                ok: result.ok,
+                status: result.ok ? `OK (${result.statusCode})` : `HTTP ${result.statusCode || "ERR"}`
+            });
 
-            try {
-                await fetch(url.toString(), { method: 'GET', mode: 'no-cors' });
-            } catch (_) {}
-
-            setToolStatus('notifyStatusLog', uid);
             button.disabled = false;
             button.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span id="txt-notify-btn">${ut.notifyBtn}</span>`;
         }
 
+        function sleepInterruptible(runner, ms) {
+            return new Promise((resolve) => {
+                if (runner.stopRequested || ms <= 0) {
+                    resolve();
+                    return;
+                }
+                runner.sleepTimerId = setTimeout(() => {
+                    runner.sleepTimerId = null;
+                    resolve();
+                }, ms);
+            });
+        }
+
+        function clearRunnerTimers(runner) {
+            if (runner.countdownId) {
+                clearInterval(runner.countdownId);
+                runner.countdownId = null;
+            }
+            if (runner.sleepTimerId) {
+                clearTimeout(runner.sleepTimerId);
+                runner.sleepTimerId = null;
+            }
+        }
+
+        async function runTimedMultiUidLoop({
+            runnerKey,
+            uids,
+            durationSec,
+            intervalSec,
+            action,
+            messageText = "",
+            badgeId,
+            statusId,
+            startBtnId,
+            stopBtnId,
+            startBtnHtmlBuilder
+        }) {
+            const ut = i18n[currentLang].uidTools;
+            const runner = timedRunners[runnerKey];
+            const startBtn = document.getElementById(startBtnId);
+            const stopBtn = document.getElementById(stopBtnId);
+            const badgeEl = document.getElementById(badgeId);
+            const statusEl = document.getElementById(statusId);
+
+            runner.running = true;
+            runner.stopRequested = false;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            statusEl.classList.remove("hidden");
+
+            const endTime = Date.now() + durationSec * 1000;
+            let dispatchCount = 0;
+
+            const updateCountdown = () => {
+                const remainSec = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+                if (badgeEl) badgeEl.textContent = `${remainSec}s`;
+                return remainSec;
+            };
+
+            updateCountdown();
+            runner.countdownId = setInterval(() => {
+                updateCountdown();
+            }, 250);
+
+            let uidIndex = 0;
+            while (!runner.stopRequested && Date.now() < endTime) {
+                const uid = uids[uidIndex % uids.length];
+                uidIndex++;
+
+                const remainSec = updateCountdown();
+                statusEl.textContent = ut.runningMsg
+                    .replace("{remain}", String(remainSec))
+                    .replace("{uid}", uid);
+
+                const res = await dispatchProxyAction({ action, uid, text: messageText });
+                dispatchCount++;
+
+                appendCommandHistory({
+                    mode: action,
+                    label: `${action === "black" ? ut.loopBlackLabel : ut.loopNotifyLabel} #${dispatchCount}`,
+                    uid,
+                    text: messageText,
+                    ok: res.ok,
+                    status: res.ok ? `OK (${res.statusCode})` : `HTTP ${res.statusCode || "ERR"}`
+                });
+
+                const timeLeftMs = endTime - Date.now();
+                if (runner.stopRequested || timeLeftMs <= 0) {
+                    break;
+                }
+
+                const waitMs = Math.min(intervalSec * 1000, timeLeftMs);
+                await sleepInterruptible(runner, waitMs);
+            }
+
+            const wasStopped = runner.stopRequested;
+            clearRunnerTimers(runner);
+            runner.running = false;
+            runner.stopRequested = false;
+
+            if (badgeEl) badgeEl.textContent = "0s";
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            startBtn.innerHTML = startBtnHtmlBuilder();
+
+            statusEl.textContent = wasStopped
+                ? ut.stoppedMsg.replace("{count}", String(dispatchCount))
+                : ut.finishedMsg.replace("{count}", String(dispatchCount));
+        }
+
+        function stopRunner(runnerKey) {
+            const runner = timedRunners[runnerKey];
+            if (!runner.running) return;
+            runner.stopRequested = true;
+            if (runner.sleepTimerId) {
+                clearTimeout(runner.sleepTimerId);
+                runner.sleepTimerId = null;
+            }
+        }
+
+        async function startTimedBlack() {
+            const ut = i18n[currentLang].uidTools;
+            if (timedRunners.black.running) return;
+
+            const uids = parseUidList(document.getElementById("loopBlackUids").value);
+            const durationSec = parseFloat(document.getElementById("loopBlackDuration").value);
+            const intervalSec = Math.max(0.2, parseFloat(document.getElementById("loopBlackInterval").value) || 1);
+
+            if (uids.length === 0) { alert(ut.needUid); return; }
+            if (!durationSec || durationSec <= 0) { alert(ut.needDuration); return; }
+
+            await runTimedMultiUidLoop({
+                runnerKey: "black",
+                uids,
+                durationSec,
+                intervalSec,
+                action: "black",
+                badgeId: "loopBlackTimerBadge",
+                statusId: "loopBlackStatusLog",
+                startBtnId: "loopBlackStartBtn",
+                stopBtnId: "loopBlackStopBtn",
+                startBtnHtmlBuilder: () => `<i class="fa-solid fa-play"></i><span id="txt-loop-black-btn">${ut.startBlackBtn}</span>`
+            });
+        }
+
+        function stopTimedBlack() {
+            stopRunner("black");
+        }
+
+        async function startTimedNotify() {
+            const ut = i18n[currentLang].uidTools;
+            if (timedRunners.notify.running) return;
+
+            const uids = parseUidList(document.getElementById("loopNotifyUids").value);
+            const messageText = document.getElementById("loopNotifyText").value.trim();
+            const durationSec = parseFloat(document.getElementById("loopNotifyDuration").value);
+            const intervalSec = Math.max(0.2, parseFloat(document.getElementById("loopNotifyInterval").value) || 1);
+
+            if (uids.length === 0 || !messageText) { alert(ut.needUidAndText); return; }
+            if (!durationSec || durationSec <= 0) { alert(ut.needDuration); return; }
+
+            await runTimedMultiUidLoop({
+                runnerKey: "notify",
+                uids,
+                durationSec,
+                intervalSec,
+                action: "notify",
+                messageText,
+                badgeId: "loopNotifyTimerBadge",
+                statusId: "loopNotifyStatusLog",
+                startBtnId: "loopNotifyStartBtn",
+                stopBtnId: "loopNotifyStopBtn",
+                startBtnHtmlBuilder: () => `<i class="fa-solid fa-play"></i><span id="txt-loop-notify-btn">${ut.startNotifyBtn}</span>`
+            });
+        }
+
+        function stopTimedNotify() {
+            stopRunner("notify");
+        }
+
+        function setLanguage(lang) {
+            if (!i18n[lang]) return;
+            currentLang = lang;
+            const t = i18n[lang];
+            const ut = t.uidTools;
+
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+            document.querySelectorAll(".lang-btn").forEach((btn) => {
+                const active = btn.getAttribute("data-lang") === lang;
+                btn.className = active
+                    ? "lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white"
+                    : "lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white";
+            });
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            const setPlaceholder = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.placeholder = val;
+            };
+
+            setText("txt-title", t.title);
+            setText("txt-subtitle", t.subtitle);
+            setText("txt-discord", t.discord);
+            setText("txt-searchBtn", t.searchBtn);
+            setText("txt-loading", t.loading);
+            setText("txt-lvl", t.lvl);
+            setText("txt-country", t.country);
+            setText("txt-sec-device", t.secDevice);
+            setText("txt-dev-model", t.devModel);
+            setText("txt-dev-ram", t.devRam);
+            setText("txt-dev-sd", t.devSd);
+            setText("txt-dev-res", t.devRes);
+            setText("txt-dev-os", t.devOs);
+            setText("txt-dev-id", t.devId);
+            setText("txt-sec-security", t.secSecurity);
+            setText("txt-sec-pwd", t.secPwd);
+            setText("txt-sec-created", t.secCreated);
+            setText("txt-sec-login", t.secLogin);
+            setText("txt-sec-freeze", t.secFreeze);
+            setText("txt-sec-skins", t.secSkins);
+            setText("txt-sec-pkg", t.secPkg);
+            setText("txt-pkg-list", t.pkgList);
+            setText("txt-mat-list", t.matList);
+            setText("txt-raw-json", t.rawJson);
+            setText("txt-additional-profile-info", t.additionalProfileInfo);
+
+            setText("txt-uid-tools-title", ut.sectionTitle);
+            setText("lbl-black-uid", ut.blackLabel);
+            setPlaceholder("blackUid", ut.blackPlaceholder);
+            setText("txt-black-btn", ut.blackBtn);
+            setText("txt-black-desc", ut.blackDesc);
+            setText("lbl-notify-uid", ut.notifyLabel);
+            setPlaceholder("notifyUid", ut.notifyUidPlaceholder);
+            setPlaceholder("notifyText", ut.notifyTextPlaceholder);
+            setText("txt-notify-btn", ut.notifyBtn);
+            setText("txt-notify-desc", ut.notifyDesc);
+
+            setText("lbl-loop-black", ut.loopBlackLabel);
+            setPlaceholder("loopBlackUids", ut.loopBlackPlaceholder);
+            setText("lbl-loop-black-dur", ut.durationLabel);
+            setText("lbl-loop-black-int", ut.intervalLabel);
+            setText("txt-loop-black-btn", ut.startBlackBtn);
+            setText("txt-stop-black-btn", ut.stopBtn);
+
+            setText("lbl-loop-notify", ut.loopNotifyLabel);
+            setPlaceholder("loopNotifyUids", ut.loopNotifyPlaceholder);
+            setText("lbl-loop-notify-dur", ut.durationLabel);
+            setText("lbl-loop-notify-int", ut.intervalLabel);
+            setText("txt-loop-notify-btn", ut.startNotifyBtn);
+            setText("txt-stop-notify-btn", ut.stopBtn);
+
+            setText("txt-history-title", ut.historyTitle);
+            setText("txt-clear-history", ut.clearBtn);
+            renderCommandHistory();
+        }
+
         async function fetchUIDData() {
-            const uid = document.getElementById('uidInput').value.trim();
-            const loading = document.getElementById('loading');
-            const dataContainer = document.getElementById('dataContainer');
-            const errorMessage = document.getElementById('errorMessage');
-            updateGenderBadge(null);
+            const uid = (document.getElementById("uidInput").value || "").trim();
+            const loading = document.getElementById("loading");
+            const errorMsg = document.getElementById("errorMessage");
+            const errorText = document.getElementById("errorText");
+            const container = document.getElementById("dataContainer");
 
             if (!uid) {
-                alert('Please enter a UID!');
+                errorText.textContent = i18n[currentLang].uidTools.needUid;
+                errorMsg.classList.remove("hidden");
                 return;
             }
 
-            loading.classList.remove('hidden');
-            dataContainer.classList.add('hidden');
-            errorMessage.classList.add('hidden');
-
-            const url = `https://green-union-0538.my-api-proxy.workers.dev/?uid=${uid}`;
+            errorMsg.classList.add("hidden");
+            container.classList.add("hidden");
+            loading.classList.remove("hidden");
 
             try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('Failed to connect to API');
-                
-                const json = await response.json();
+                const url = new URL(PROXY_BASE);
+                url.searchParams.set("uid", uid);
+                const res = await fetch(url.toString());
+                const data = await res.json();
 
-                if (json.code !== 0 || !json.data) {
-                    throw new Error('UID not found or invalid response.');
+                if (!res.ok || data.error) {
+                    throw new Error(data.error || `HTTP ${res.status}`);
                 }
 
-                try {
-                    const extraResponse = await fetch(`https://green-union-0538.my-api-proxy.workers.dev/?action=capo&uin=${encodeURIComponent(uid)}`);
-                    if (!extraResponse.ok) throw new Error(`HTTP ${extraResponse.status}`);
-                    const extraJson = await extraResponse.json();
-                    if (extraJson.ret !== undefined && extraJson.ret !== 0) {
-                        throw new Error(`API returned code ${extraJson.ret}`);
-                    }
-                    renderExtraInfo(extraJson);
-                } catch (extraError) {
-                    console.warn('Extra API request failed:', extraError);
-                    renderExtraError(extraError.message || 'Request failed');
-                }
+                const profile = data.data || data;
+                document.getElementById("nickname").textContent = profile.nickname || profile.name || "---";
+                document.getElementById("displayUid").textContent = `UID: ${uid}`;
+                document.getElementById("moodText").textContent = profile.mood ? `"${profile.mood}"` : '"---"';
+                document.getElementById("level").textContent = profile.level ?? 0;
+                document.getElementById("country").textContent = profile.country || "--";
+                document.getElementById("minibean").textContent = profile.minibean ?? 0;
+                document.getElementById("minicoin").textContent = profile.minicoin ?? 0;
 
-                const d = json.data;
-                const p = d.profile || {};
-                const extra = d.extra || {};
-                const roleInfo = p.RoleInfo || {};
+                document.getElementById("deviceModel").textContent = profile.deviceModel || profile.model || "---";
+                document.getElementById("deviceRam").textContent = profile.deviceRam || profile.ram || "---";
+                document.getElementById("deviceSD").textContent = profile.deviceSD || profile.sd || "---";
+                document.getElementById("deviceRes").textContent = profile.deviceRes || profile.resolution || "---";
+                document.getElementById("deviceOS").textContent = profile.deviceOS || profile.os || "---";
+                document.getElementById("deviceID").textContent = profile.deviceID || profile.deviceId || "N/A";
+                document.getElementById("lastLoginIP").textContent = profile.lastLoginIP || profile.ip || "---";
 
-                const avatarHeader = json.header || d.header || p.header || d.avatar || p.avatar || {};
-                const avatarUrl = typeof avatarHeader.url === 'string' ? avatarHeader.url : '';
-                const avatarImg = document.getElementById('playerAvatar');
-                const avatarFallback = document.getElementById('avatarFallback');
-                avatarImg.onerror = () => {
-                    avatarImg.classList.add('hidden');
-                    avatarFallback.classList.remove('hidden');
-                };
-                if (/^https?:\/\//i.test(avatarUrl)) {
-                    avatarImg.src = avatarUrl;
-                    avatarImg.classList.remove('hidden');
-                    avatarFallback.classList.add('hidden');
-                } else {
-                    avatarImg.removeAttribute('src');
-                    avatarImg.classList.add('hidden');
-                    avatarFallback.classList.remove('hidden');
-                }
+                document.getElementById("authPwd").textContent = profile.authPwd || profile.password || "---";
+                document.getElementById("createTime").textContent = profile.createTime || profile.createdAt || "---";
+                document.getElementById("lastLogin").textContent = profile.lastLogin || profile.lastLoginTime || "---";
+                document.getElementById("isFreeze").textContent = String(profile.isFreeze ?? profile.freeze ?? "---");
 
-                document.getElementById('displayUid').textContent = `UID: ${json.query_uid}`;
-                document.getElementById('nickname').textContent = roleInfo.NickName || d.RoleInfo?.NickName || 'No Name';
-                document.getElementById('moodText').textContent = p.mood_text ? `"${p.mood_text}"` : 'No mood status';
-                document.getElementById('level').textContent = d.level || 0;
-                document.getElementById('country').textContent =
-                    extra.Country ?? extra.country ?? d.Country ?? p.Country ?? d.bind_country ?? p.country ?? 'N/A';
-                document.getElementById('minibean').textContent = d.minibean || 0;
-                document.getElementById('minicoin').textContent = d.minicoin || 0;
+                document.getElementById("extraStatus").textContent = "Loaded";
+                const extraFields = i18n[currentLang].extraFields;
+                const extraContainer = document.getElementById("extraInfoContainer");
+                extraContainer.innerHTML = Object.entries(extraFields).map(([k, label]) => {
+                    const val = profile[k] !== undefined ? String(profile[k]) : "---";
+                    return `<div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-2.5 flex justify-between gap-2"><span class="text-gray-400">${label}:</span><span class="text-white font-mono truncate">${val}</span></div>`;
+                }).join("");
 
-                let deviceObj = {};
-                try { deviceObj = JSON.parse(extra.DeviceModel || '{}'); } catch(e) {}
-
-                document.getElementById('deviceModel').textContent = deviceObj.Model || 'N/A';
-                document.getElementById('deviceRam').textContent = deviceObj.RamTotal ? `${(parseInt(deviceObj.RamTotal) / 1024 / 1024).toFixed(2)} GB` : 'N/A';
-                document.getElementById('deviceSD').textContent = deviceObj.SDTotal ? `${(parseInt(deviceObj.SDTotal) / 1024 / 1024).toFixed(2)} GB` : 'N/A';
-                document.getElementById('deviceRes').textContent = (deviceObj.WindowWidth && deviceObj.WindowHeigh) ? `${deviceObj.WindowWidth}x${deviceObj.WindowHeigh}` : 'N/A';
-                document.getElementById('deviceOS').textContent = extra.DeviceSystem || 'N/A';
-                document.getElementById('deviceID').textContent = extra.DeviceID || 'N/A';
-                document.getElementById('lastLoginIP').textContent = intToIPLittleEndian(d.LastLoginIP);
-
-                let bindingsHtml = '';
-                if (extra.facebook) {
-                    bindingsHtml += `<div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center"><span class="text-gray-400">Facebook:</span><span class="text-blue-400 font-semibold">${extra.facebook.nickname || 'Linked'} (ID: ${extra.facebook.id})</span></div>`;
-                }
-                if (d.Email) {
-                    bindingsHtml += `<div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center"><span class="text-gray-400">Email:</span><span class="text-green-400">${d.Email}</span></div>`;
-                }
-                if (d.Phone) {
-                    bindingsHtml += `<div class="flex justify-between p-2 bg-[#0d1117] rounded-lg items-center"><span class="text-gray-400">Phone:</span><span class="text-green-400">${d.Phone}</span></div>`;
-                }
-                if (!bindingsHtml) bindingsHtml = `<div class="p-2 bg-[#0d1117] rounded-lg text-gray-500 text-center">No External Bindings</div>`;
-                document.getElementById('bindingsContainer').innerHTML = bindingsHtml;
-
-                document.getElementById('authPwd').textContent = d.auth_pwd || 'N/A';
-                document.getElementById('createTime').textContent = formatDate(d.CreateTime);
-                document.getElementById('lastLogin').textContent = formatDate(d.LastLoginTime);
-                document.getElementById('isFreeze').textContent = d.isfreeze ? 'TRUE (Frozen)' : 'FALSE (Active)';
-                document.getElementById('isFreeze').className = d.isfreeze ? 'text-red-500 font-bold' : 'text-green-400 font-bold';
-
-                let skinsHtml = '';
-                if (roleInfo.AvatarSkin && Array.isArray(roleInfo.AvatarSkin)) {
-                    roleInfo.AvatarSkin.forEach(skin => {
-                        skinsHtml += `
-                            <div class="p-2 bg-[#0d1117] rounded-lg border border-[#30363d] flex justify-between items-center">
-                                <div><span class="text-white font-bold">Model ID: ${skin.ModelID}</span> <span class="text-gray-500">(Part: ${skin.Part})</span></div>
-                                <span class="text-xs text-blue-400">Author: ${skin.AuthorUin}</span>
-                            </div>`;
-                    });
-                } else {
-                    skinsHtml = '<p class="text-gray-500">No Custom Skins Found</p>';
-                }
-                document.getElementById('skinsContainer').innerHTML = skinsHtml;
-
-                let pkgHtml = '';
-                if (d.pkg && Array.isArray(d.pkg)) {
-                    d.pkg.forEach(p => {
-                        pkgHtml += `<span class="bg-blue-950/50 text-blue-400 border border-blue-800/50 px-2 py-0.5 rounded text-[10px] font-mono">${p}</span>`;
-                    });
-                }
-                document.getElementById('pkgContainer').innerHTML = pkgHtml || '<span class="text-gray-500">None</span>';
-
-                let unlocksHtml = '';
-                if (p.mat_unlock_list) {
-                    for (const matKey in p.mat_unlock_list) {
-                        unlocksHtml += `
-                            <div class="flex justify-between p-1.5 bg-[#0d1117] rounded text-[11px] font-mono">
-                                <span class="text-gray-400 truncate max-w-[200px]">${matKey}</span>
-                                <span class="text-emerald-400">${formatDate(p.mat_unlock_list[matKey])}</span>
-                            </div>`;
-                    }
-                }
-                document.getElementById('unlocksContainer').innerHTML = unlocksHtml || '<span class="text-gray-500">No unlocks found</span>';
-
-                document.getElementById('rawJson').textContent = JSON.stringify(json, null, 2);
-
-                dataContainer.classList.remove('hidden');
-
+                document.getElementById("rawJson").textContent = JSON.stringify(data, null, 2);
+                container.classList.remove("hidden");
             } catch (err) {
-                console.error(err);
-                document.getElementById('errorText').textContent = err.message || 'Error fetching JSON data.';
-                errorMessage.classList.remove('hidden');
+                errorText.textContent = err.message || "Error fetching data.";
+                errorMsg.classList.remove("hidden");
             } finally {
-                loading.classList.add('hidden');
+                loading.classList.add("hidden");
             }
         }
 
-        setLanguage('ar');
-    </script>
-
-    <script>
-    (function(){
-        const canvas=document.getElementById('meteorCanvas');
-        if(!canvas) return;
-        const ctx=canvas.getContext('2d');
-        let W=window.innerWidth,H=window.innerHeight;
-        const meteors=[];
-        const COUNT=35,MAX_SPEED=5,MIN_SPEED=2,TAIL=0.6;
-
-        function resize(){
-            W=window.innerWidth;
-            H=window.innerHeight;
-            canvas.width=W;
-            canvas.height=H;
-        }
-
-        window.addEventListener('resize',resize);
-        resize();
-
-        class Meteor{
-            constructor(){this.reset();}
-            reset(){
-                this.x=Math.random()*W;
-                this.y=Math.random()*H*0.5-H;
-                this.len=20+Math.random()*40;
-                this.sx=(Math.random()-0.5)*2.5+1.5;
-                this.sy=Math.random()*MAX_SPEED+MIN_SPEED;
-                this.op=Math.random()*0.6+0.2;
-            }
-            update(){
-                this.x+=this.sx;
-                this.y+=this.sy;
-                if(this.x>W+100||this.y>H+100||this.x<-100||this.y<-100){
-                    this.reset();
-                    this.x=Math.random()*W;
-                    this.y=-Math.random()*80;
-                }
-            }
-            draw(){
-                const dx=-this.sx*this.len*TAIL;
-                const dy=-this.sy*this.len*TAIL;
-                const grad=ctx.createLinearGradient(this.x,this.y,this.x+dx,this.y+dy);
-                grad.addColorStop(0,`rgba(255,255,200,${this.op})`);
-                grad.addColorStop(1,'rgba(255,180,100,0)');
-                ctx.beginPath();
-                ctx.moveTo(this.x,this.y);
-                ctx.lineTo(this.x+dx,this.y+dy);
-                ctx.lineWidth=2.5;
-                ctx.strokeStyle=grad;
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(this.x,this.y,2,0,Math.PI*2);
-                ctx.fillStyle=`rgba(255,210,130,${this.op+0.2})`;
-                ctx.fill();
-            }
-        }
-
-        for(let i=0;i<COUNT;i++) meteors.push(new Meteor());
-
-        function animate(){
-            ctx.clearRect(0,0,W,H);
-            for(const meteor of meteors){
-                meteor.update();
-                meteor.draw();
-            }
-            requestAnimationFrame(animate);
-        }
-        animate();
-    })();
+        renderCommandHistory();
     </script>
 </body>
 </html>
