@@ -81,6 +81,39 @@
             </div>
         </div>
 
+        <!-- UID tools -->
+        <div class="glass-card rounded-2xl p-5 shadow-xl space-y-4">
+            <h2 class="text-white font-semibold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-screwdriver-wrench text-cyan-400"></i>
+                Công cụ theo UID
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
+                    <label for="blackUid" class="block text-sm font-semibold text-gray-200">Màn hình đen</label>
+                    <input id="blackUid" type="text" inputmode="numeric" placeholder="Nhập UID"
+                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
+                    <button id="blackActionBtn" type="button" onclick="runBlackScreen()"
+                        class="w-full bg-gray-800 hover:bg-gray-700 active:scale-[.99] text-white font-semibold px-4 py-3 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-moon"></i><span>Thực hiện màn hình đen</span>
+                    </button>
+                    <p class="text-xs text-gray-500">Gửi UID đến API màn hình đen đã cấu hình.</p>
+                </div>
+                <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
+                    <label for="notifyUid" class="block text-sm font-semibold text-gray-200">Gửi thông báo</label>
+                    <input id="notifyUid" type="text" inputmode="numeric" placeholder="UID người nhận"
+                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
+                    <textarea id="notifyText" rows="3" maxlength="500" placeholder="Nhập văn bản thông báo..."
+                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 resize-y"></textarea>
+                    <button id="notifyActionBtn" type="button" onclick="sendUIDNotification()"
+                        class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[.99] text-white font-semibold px-4 py-3 rounded-lg text-sm transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i><span>Gửi thông báo</span>
+                    </button>
+                    <p class="text-xs text-gray-500">Gửi UID và nội dung văn bản đến API thông báo.</p>
+                </div>
+            </div>
+            <div id="toolPreview" class="hidden bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-sm" aria-live="polite"></div>
+        </div>
+
         <!-- Loading -->
         <div id="loading" class="hidden text-center py-12 text-blue-400">
             <i class="fa-solid fa-circle-notch fa-spin text-3xl mb-3"></i>
@@ -262,7 +295,6 @@
     </div>
 
     <script>
-        // Dictionary for Multi-Language Support
         const i18n = {
             ar: {
                 title: "مستعرض بيانات الحساب المتقدم",
@@ -704,6 +736,77 @@
             status.className = 'text-xs text-red-400';
         }
 
+        function showToolResult(message, isError = false, directUrl = '') {
+            const panel = document.getElementById('toolPreview');
+            panel.replaceChildren();
+            panel.className = 'bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-sm space-y-2 ' +
+                (isError ? 'text-red-300' : 'text-emerald-300');
+
+            const textNode = document.createElement('div');
+            textNode.textContent = message;
+            panel.appendChild(textNode);
+
+            if (directUrl) {
+                const link = document.createElement('a');
+                link.href = directUrl;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.className = 'inline-block text-xs underline text-cyan-400 hover:text-cyan-300 break-all';
+                link.textContent = `Mở trực tiếp URL: ${directUrl}`;
+                panel.appendChild(link);
+            }
+        }
+
+        async function runBlackScreen() {
+            const uid = document.getElementById('blackUid').value.trim();
+            if (!uid) { alert('Vui lòng nhập UID.'); return; }
+            const button = document.getElementById('blackActionBtn');
+            button.disabled = true;
+            button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Đang gửi...</span>';
+
+            const url = new URL('https://kickapi.daxterrantares.workers.dev/');
+            url.searchParams.set('uid', uid);
+            const targetUrl = url.toString();
+
+            try {
+                const response = await fetch(targetUrl, { method: 'GET' });
+                const body = await response.text();
+                if (!response.ok) throw new Error('Máy chủ trả về HTTP ' + response.status + (body ? ': ' + body.slice(0, 250) : ''));
+                showToolResult('Đã gửi yêu cầu màn hình đen cho UID ' + uid + '. Phản hồi máy chủ: ' + (body || 'HTTP ' + response.status), false, targetUrl);
+            } catch (error) {
+                showToolResult('Không đọc được phản hồi API qua fetch (có thể do CORS hoặc lỗi mạng). Chi tiết: ' + error.message, true, targetUrl);
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<i class="fa-solid fa-moon"></i><span>Thực hiện màn hình đen</span>';
+            }
+        }
+
+        async function sendUIDNotification() {
+            const uid = document.getElementById('notifyUid').value.trim();
+            const message = document.getElementById('notifyText').value.trim();
+            if (!uid || !message) { alert('Vui lòng nhập UID và nội dung thông báo.'); return; }
+            const button = document.getElementById('notifyActionBtn');
+            button.disabled = true;
+            button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Đang gửi...</span>';
+
+            const url = new URL('https://notifsend.daxterrantares.workers.dev/');
+            url.searchParams.set('uid', uid);
+            url.searchParams.set('text', message);
+            const targetUrl = url.toString();
+
+            try {
+                const response = await fetch(targetUrl, { method: 'GET' });
+                const body = await response.text();
+                if (!response.ok) throw new Error('Máy chủ trả về HTTP ' + response.status + (body ? ': ' + body.slice(0, 250) : ''));
+                showToolResult('Đã gửi thông báo "' + message + '" cho UID ' + uid + '. Phản hồi máy chủ: ' + (body || 'HTTP ' + response.status), false, targetUrl);
+            } catch (error) {
+                showToolResult('Không đọc được phản hồi API qua fetch (có thể do CORS hoặc lỗi mạng). Chi tiết: ' + error.message, true, targetUrl);
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Gửi thông báo</span>';
+            }
+        }
+
         async function fetchUIDData() {
             const uid = document.getElementById('uidInput').value.trim();
             const loading = document.getElementById('loading');
@@ -720,7 +823,6 @@
             dataContainer.classList.add('hidden');
             errorMessage.classList.add('hidden');
 
-            // 🔗 Link Worker chính
             const url = `https://green-union-0538.my-api-proxy.workers.dev/?uid=${uid}`;
 
             try {
@@ -734,7 +836,6 @@
                 }
 
                 try {
-                    // 🔗 Link Worker phụ (gọi thông tin bổ sung qua action)
                     const extraResponse = await fetch(`https://green-union-0538.my-api-proxy.workers.dev/?action=capo&uin=${encodeURIComponent(uid)}`);
                     if (!extraResponse.ok) throw new Error(`HTTP ${extraResponse.status}`);
                     const extraJson = await extraResponse.json();
