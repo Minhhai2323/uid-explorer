@@ -117,7 +117,7 @@
                 </div>
             </div>
 
-            <!-- Hàng 2: Thêm 2 nút chạy theo thời gian, nhiều UID, có nút Stop -->
+            <!-- Hàng 2: 2 nút chạy theo thời gian (nhiều UID, có nút Stop) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Màn hình đen theo thời gian (nhiều UID) -->
                 <div class="bg-[#0d1117] border border-cyan-500/30 rounded-xl p-4 space-y-3">
@@ -186,6 +186,65 @@
                     </div>
                     <p id="loopNotifyStatusLog" class="hidden text-xs text-indigo-300 font-medium pt-1" aria-live="polite"></p>
                 </div>
+            </div>
+
+            <!-- Hàng 3: Làm sập game (mã 1111...) — 1 nút gửi 1 lần và 1 nút gửi theo thời gian -->
+            <div class="bg-[#0d1117] border border-amber-500/30 rounded-xl p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label id="lbl-preset-notify" class="block text-sm font-semibold text-amber-300">
+                        Làm sập game
+                    </label>
+                    <span id="presetNotifyTimerBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">0s</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                        <label id="lbl-preset-single-uid" for="presetSingleUid" class="block text-[11px] text-gray-400 mb-1">UID (cho chế độ làm sập game 1 lần)</label>
+                        <input id="presetSingleUid" type="text" inputmode="numeric" placeholder="Nhập 1 UID"
+                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label id="lbl-preset-dur" for="presetDuration" class="block text-[11px] text-gray-400 mb-1">Thời gian chạy (giây)</label>
+                        <input id="presetDuration" type="number" min="1" max="86400" value="30"
+                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label id="lbl-preset-int" for="presetInterval" class="block text-[11px] text-gray-400 mb-1">Chu kỳ lặp mỗi lượt (giây)</label>
+                        <input id="presetInterval" type="number" min="0.5" max="3600" step="0.5" value="2"
+                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label id="lbl-preset-loop-uids" for="presetLoopUids" class="block text-[11px] text-gray-400 mb-1">Danh sách nhiều UID (cho chế độ làm sập game theo thời gian)</label>
+                    <textarea id="presetLoopUids" rows="2" placeholder="Nhập nhiều UID (cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng)..."
+                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500 resize-y"></textarea>
+                </div>
+
+                <div>
+                    <label id="lbl-preset-code" for="presetCodeValue" class="block text-[11px] text-gray-400 mb-1">Nội dung text mặc định</label>
+                    <input id="presetCodeValue" type="text"
+                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-amber-200 font-mono text-xs focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <!-- Nút 1: Làm sập game 1 lần -->
+                    <button id="presetSingleBtn" type="button" onclick="sendPresetOnce()"
+                        class="bg-amber-600 hover:bg-amber-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-bolt"></i><span id="txt-preset-once-btn">Làm sập game 1 lần</span>
+                    </button>
+                    <!-- Nút 2: Làm sập game theo thời gian -->
+                    <button id="presetLoopStartBtn" type="button" onclick="startTimedPreset()"
+                        class="bg-orange-600 hover:bg-orange-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-repeat"></i><span id="txt-preset-loop-btn">Làm sập game theo thời gian</span>
+                    </button>
+                    <!-- Nút Dừng làm sập game -->
+                    <button id="presetLoopStopBtn" type="button" onclick="stopTimedPreset()" disabled
+                        class="bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-stop"></i><span id="txt-stop-preset-btn">Dừng làm sập game</span>
+                    </button>
+                </div>
+                <p id="presetNotifyStatusLog" class="hidden text-xs text-amber-300 font-medium pt-1" aria-live="polite"></p>
             </div>
 
             <!-- Lịch sử gửi lệnh + Nút Clear -->
@@ -390,6 +449,7 @@
 
     <script>
         const PROXY_BASE = "https://green-union-0538.my-api-proxy.workers.dev/";
+        const DEFAULT_ONE_CODE = "1".repeat(500);
 
         const i18n = {
             ar: {
@@ -433,6 +493,13 @@
                     loopBlackPlaceholder: "أدخل عدة UID (مفصولة بفاصلة أو مسافة أو سطر جديد)...",
                     loopNotifyLabel: "إرسال إشعار حسب الوقت (عدة UID)",
                     loopNotifyPlaceholder: "أدخل عدة UID للمستلمين...",
+                    presetLabel: "عمل كراش للعبة",
+                    presetSingleUidLabel: "UID (لكراش مرة واحدة)",
+                    presetLoopUidsLabel: "عدة UID (لكراش حسب الوقت)",
+                    presetCodeLabel: "النص الافتراضي",
+                    presetOnceBtn: "عمل كراش مرة واحدة",
+                    presetLoopBtn: "عمل كراش حسب الوقت",
+                    stopPresetBtn: "إيقاف الكراش",
                     durationLabel: "مدة التشغيل (ثانية)",
                     intervalLabel: "فاصل التكرار لكل دورة (ثانية)",
                     startBlackBtn: "بدء الشاشة السوداء",
@@ -514,6 +581,13 @@
                     loopBlackPlaceholder: "Enter multiple UIDs (comma, space, or newline separated)...",
                     loopNotifyLabel: "Timed Notification (Multiple UIDs)",
                     loopNotifyPlaceholder: "Enter multiple recipient UIDs...",
+                    presetLabel: "Crash Game",
+                    presetSingleUidLabel: "UID (Single crash)",
+                    presetLoopUidsLabel: "Multiple UIDs (Timed crash)",
+                    presetCodeLabel: "Default text",
+                    presetOnceBtn: "Crash Game Once",
+                    presetLoopBtn: "Crash Game Timed",
+                    stopPresetBtn: "Stop Crash Game",
                     durationLabel: "Run duration (seconds)",
                     intervalLabel: "Cycle interval (seconds)",
                     startBlackBtn: "Run Timed Black Screen",
@@ -595,6 +669,13 @@
                     loopBlackPlaceholder: "Nhập nhiều UID (cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng)...",
                     loopNotifyLabel: "Gửi thông báo theo thời gian (Nhiều UID)",
                     loopNotifyPlaceholder: "Nhập nhiều UID người nhận...",
+                    presetLabel: "Làm sập game",
+                    presetSingleUidLabel: "UID (cho chế độ làm sập game 1 lần)",
+                    presetLoopUidsLabel: "Danh sách nhiều UID (cho chế độ làm sập game theo thời gian)",
+                    presetCodeLabel: "Nội dung text mặc định",
+                    presetOnceBtn: "Làm sập game 1 lần",
+                    presetLoopBtn: "Làm sập game theo thời gian",
+                    stopPresetBtn: "Dừng làm sập game",
                     durationLabel: "Thời gian chạy (giây)",
                     intervalLabel: "Chu kỳ lặp mỗi lượt (giây)",
                     startBlackBtn: "Chạy màn hình đen",
@@ -676,6 +757,13 @@
                     loopBlackPlaceholder: "输入多个 UID（支持逗号、空格或换行分隔）...",
                     loopNotifyLabel: "定时发送通知（多 UID）",
                     loopNotifyPlaceholder: "输入多个接收者 UID...",
+                    presetLabel: "让游戏崩溃",
+                    presetSingleUidLabel: "UID（单次崩溃）",
+                    presetLoopUidsLabel: "多个 UID（定时崩溃）",
+                    presetCodeLabel: "默认文本内容",
+                    presetOnceBtn: "让游戏崩溃 1 次",
+                    presetLoopBtn: "定时让游戏崩溃",
+                    stopPresetBtn: "停止让游戏崩溃",
                     durationLabel: "运行时长（秒）",
                     intervalLabel: "每轮间隔（秒）",
                     startBlackBtn: "开始定时黑屏",
@@ -757,6 +845,13 @@
                     loopBlackPlaceholder: "Digite vários UIDs (separados por vírgula, espaço ou linha)...",
                     loopNotifyLabel: "Notificação por Tempo (Vários UIDs)",
                     loopNotifyPlaceholder: "Digite vários UIDs de destinatários...",
+                    presetLabel: "Fazer o jogo crashar",
+                    presetSingleUidLabel: "UID (crash único)",
+                    presetLoopUidsLabel: "Vários UIDs (crash por tempo)",
+                    presetCodeLabel: "Texto padrão",
+                    presetOnceBtn: "Fazer crashar 1 vez",
+                    presetLoopBtn: "Fazer crashar por tempo",
+                    stopPresetBtn: "Parar crash",
                     durationLabel: "Duração (segundos)",
                     intervalLabel: "Intervalo do ciclo (segundos)",
                     startBlackBtn: "Iniciar Tela Preta",
@@ -804,8 +899,22 @@
 
         const timedRunners = {
             black: { running: false, stopRequested: false, countdownId: null, sleepTimerId: null },
-            notify: { running: false, stopRequested: false, countdownId: null, sleepTimerId: null }
+            notify: { running: false, stopRequested: false, countdownId: null, sleepTimerId: null },
+            preset: { running: false, stopRequested: false, countdownId: null, sleepTimerId: null }
         };
+
+        function initPresetValue() {
+            const input = document.getElementById("presetCodeValue");
+            if (input && !input.value) {
+                input.value = DEFAULT_ONE_CODE;
+            }
+        }
+
+        function getPresetText() {
+            const input = document.getElementById("presetCodeValue");
+            const val = input ? input.value.trim() : "";
+            return val || DEFAULT_ONE_CODE;
+        }
 
         function formatNowTime() {
             return new Date().toLocaleTimeString([], { hour12: false });
@@ -856,7 +965,9 @@
             listEl.innerHTML = commandHistory.map((item) => {
                 const badgeColor = item.mode === "black"
                     ? "bg-gray-700/80 text-gray-200"
-                    : "bg-blue-600/25 text-blue-300";
+                    : item.mode === "preset"
+                        ? "bg-amber-600/25 text-amber-300"
+                        : "bg-blue-600/25 text-blue-300";
                 const statusColor = item.ok ? "text-emerald-400" : "text-amber-300";
                 const textPreview = item.text ? ` | "${item.text}"` : "";
                 return `
@@ -945,6 +1056,31 @@
             button.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span id="txt-notify-btn">${ut.notifyBtn}</span>`;
         }
 
+        async function sendPresetOnce() {
+            const ut = i18n[currentLang].uidTools;
+            const uid = document.getElementById("presetSingleUid").value.trim();
+            const message = getPresetText();
+            if (!uid) { alert(ut.needUid); return; }
+
+            const btn = document.getElementById("presetSingleBtn");
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${ut.sending}</span>`;
+
+            const result = await dispatchProxyAction({ action: "notify", uid, text: message });
+            setToolStatus("presetNotifyStatusLog", uid);
+            appendCommandHistory({
+                mode: "preset",
+                label: ut.presetOnceBtn,
+                uid,
+                text: message,
+                ok: result.ok,
+                status: result.ok ? `OK (${result.statusCode})` : `HTTP ${result.statusCode || "ERR"}`
+            });
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-bolt"></i><span id="txt-preset-once-btn">${ut.presetOnceBtn}</span>`;
+        }
+
         function sleepInterruptible(runner, ms) {
             return new Promise((resolve) => {
                 if (runner.stopRequested || ms <= 0) {
@@ -975,6 +1111,8 @@
             durationSec,
             intervalSec,
             action,
+            historyMode = null,
+            historyPrefix = "",
             messageText = "",
             badgeId,
             statusId,
@@ -1022,9 +1160,10 @@
                 const res = await dispatchProxyAction({ action, uid, text: messageText });
                 dispatchCount++;
 
+                const baseLabel = historyPrefix || (action === "black" ? ut.loopBlackLabel : ut.loopNotifyLabel);
                 appendCommandHistory({
-                    mode: action,
-                    label: `${action === "black" ? ut.loopBlackLabel : ut.loopNotifyLabel} #${dispatchCount}`,
+                    mode: historyMode || action,
+                    label: `${baseLabel} #${dispatchCount}`,
                     uid,
                     text: messageText,
                     ok: res.ok,
@@ -1125,6 +1264,39 @@
             stopRunner("notify");
         }
 
+        async function startTimedPreset() {
+            const ut = i18n[currentLang].uidTools;
+            if (timedRunners.preset.running) return;
+
+            const uids = parseUidList(document.getElementById("presetLoopUids").value);
+            const messageText = getPresetText();
+            const durationSec = parseFloat(document.getElementById("presetDuration").value);
+            const intervalSec = Math.max(0.2, parseFloat(document.getElementById("presetInterval").value) || 1);
+
+            if (uids.length === 0) { alert(ut.needUid); return; }
+            if (!durationSec || durationSec <= 0) { alert(ut.needDuration); return; }
+
+            await runTimedMultiUidLoop({
+                runnerKey: "preset",
+                uids,
+                durationSec,
+                intervalSec,
+                action: "notify",
+                historyMode: "preset",
+                historyPrefix: ut.presetLoopBtn,
+                messageText,
+                badgeId: "presetNotifyTimerBadge",
+                statusId: "presetNotifyStatusLog",
+                startBtnId: "presetLoopStartBtn",
+                stopBtnId: "presetLoopStopBtn",
+                startBtnHtmlBuilder: () => `<i class="fa-solid fa-repeat"></i><span id="txt-preset-loop-btn">${ut.presetLoopBtn}</span>`
+            });
+        }
+
+        function stopTimedPreset() {
+            stopRunner("preset");
+        }
+
         function setLanguage(lang) {
             if (!i18n[lang]) return;
             currentLang = lang;
@@ -1201,6 +1373,17 @@
             setText("txt-loop-notify-btn", ut.startNotifyBtn);
             setText("txt-stop-notify-btn", ut.stopBtn);
 
+            setText("lbl-preset-notify", ut.presetLabel);
+            setText("lbl-preset-single-uid", ut.presetSingleUidLabel);
+            setText("lbl-preset-loop-uids", ut.presetLoopUidsLabel);
+            setText("lbl-preset-code", ut.presetCodeLabel);
+            setPlaceholder("presetLoopUids", ut.loopNotifyPlaceholder);
+            setText("lbl-preset-dur", ut.durationLabel);
+            setText("lbl-preset-int", ut.intervalLabel);
+            setText("txt-preset-once-btn", ut.presetOnceBtn);
+            setText("txt-preset-loop-btn", ut.presetLoopBtn);
+            setText("txt-stop-preset-btn", ut.stopPresetBtn);
+
             setText("txt-history-title", ut.historyTitle);
             setText("txt-clear-history", ut.clearBtn);
             renderCommandHistory();
@@ -1273,6 +1456,7 @@
             }
         }
 
+        initPresetValue();
         renderCommandHistory();
     </script>
 </body>
