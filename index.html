@@ -9,24 +9,31 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* NỀN WEB */
         body {
-            background-color: #0b0f17;
+            margin: 0;
+            background: #0b0f17;
             color: #e2e8f0;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
         }
+
+        /* LỚP HIỆU ỨNG SAO RƠI */
         #meteorCanvas {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
             z-index: 0;
         }
+
+        /* NỘI DUNG WEB NẰM TRÊN HIỆU ỨNG */
         .page-content {
             position: relative;
             z-index: 1;
         }
+
         .glass-card {
             background: rgba(22, 27, 34, 0.85);
             border: 1px solid rgba(48, 54, 61, 0.8);
@@ -440,6 +447,97 @@
         </div>
 
     </div>
+
+    <script>
+        (function () {
+            const canvas = document.getElementById('meteorCanvas');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            let W, H;
+            const meteors = [];
+
+            const COUNT = 35;
+            const MAX_SPEED = 5;
+            const MIN_SPEED = 2;
+            const TAIL = 0.6;
+
+            function resize() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+
+            class Meteor {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    this.x = Math.random() * W;
+                    this.y = Math.random() * H * 0.5 - H;
+                    this.len = 20 + Math.random() * 40;
+                    this.sx = (Math.random() - 0.5) * 2.5 + 1.5;
+                    this.sy = Math.random() * MAX_SPEED + MIN_SPEED;
+                    this.op = Math.random() * 0.6 + 0.2;
+                }
+
+                update() {
+                    this.x += this.sx;
+                    this.y += this.sy;
+
+                    if (this.x > W + 100 || this.y > H + 100) {
+                        this.reset();
+                        this.y = -Math.random() * 80;
+                    }
+                }
+
+                draw() {
+                    const dx = -this.sx * this.len * TAIL;
+                    const dy = -this.sy * this.len * TAIL;
+
+                    const grad = ctx.createLinearGradient(
+                        this.x, this.y,
+                        this.x + dx, this.y + dy
+                    );
+
+                    grad.addColorStop(0, `rgba(255,255,200,${this.op})`);
+                    grad.addColorStop(1, 'rgba(255,180,100,0)');
+
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y);
+                    ctx.lineTo(this.x + dx, this.y + dy);
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeStyle = grad;
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255,210,130,${this.op + 0.2})`;
+                    ctx.fill();
+                }
+            }
+
+            for (let i = 0; i < COUNT; i++) {
+                meteors.push(new Meteor());
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, W, H);
+
+                meteors.forEach(meteor => {
+                    meteor.update();
+                    meteor.draw();
+                });
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        })();
+    </script>
 
     <script>
         const PROXY_BASE = "https://green-union-0538.my-api-proxy.workers.dev/";
