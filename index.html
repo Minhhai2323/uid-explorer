@@ -603,7 +603,7 @@
                     startBlackBtn: "بدء الشاشة السوداء",
                     startNotifyBtn: "بدء إرسال الإشعار",
                     stopBtn: "إيقاف",
-                    stoppedMsg: "تم الإيقاف يدويًا ({count} عملية)",
+                    stoppedMsg: "تم الإيقاف وإعادة الضبط ({count} عملية)",
                     finishedMsg: "انتهى الوقت المحدد ({count} عملية)",
                     runningMsg: "قيد التشغيل ({remain}ث متبقية) — {uid}",
                     historyTitle: "سجل تنفيذ الأوامر",
@@ -697,7 +697,7 @@
                     startBlackBtn: "Run Timed Black Screen",
                     startNotifyBtn: "Run Timed Notification",
                     stopBtn: "Stop",
-                    stoppedMsg: "Stopped manually ({count} dispatches)",
+                    stoppedMsg: "Stopped & reset ({count} dispatches)",
                     finishedMsg: "Duration completed ({count} dispatches)",
                     runningMsg: "Running ({remain}s left) — UID {uid}",
                     historyTitle: "Command Execution History",
@@ -791,7 +791,7 @@
                     startBlackBtn: "Chạy màn hình đen",
                     startNotifyBtn: "Chạy gửi thông báo",
                     stopBtn: "Stop",
-                    stoppedMsg: "Đã dừng thủ công ({count} lượt gửi)",
+                    stoppedMsg: "Đã dừng và reset ({count} lượt gửi)",
                     finishedMsg: "Đã hết thời gian chạy ({count} lượt gửi)",
                     runningMsg: "Đang chạy (còn {remain}s) — UID {uid}",
                     historyTitle: "Lịch sử gửi lệnh",
@@ -885,7 +885,7 @@
                     startBlackBtn: "开始定时黑屏",
                     startNotifyBtn: "开始定时通知",
                     stopBtn: "停止",
-                    stoppedMsg: "已手动停止（共发送 {count} 次）",
+                    stoppedMsg: "已停止并重置（共发送 {count} 次）",
                     finishedMsg: "运行时间已结束（共发送 {count} 次）",
                     runningMsg: "运行中（剩余 {remain}秒）— UID {uid}",
                     historyTitle: "指令发送历史",
@@ -979,7 +979,7 @@
                     startBlackBtn: "Iniciar Tela Preta",
                     startNotifyBtn: "Iniciar Notificação",
                     stopBtn: "Parar",
-                    stoppedMsg: "Parado manualmente ({count} envios)",
+                    stoppedMsg: "Parado e resetado ({count} envios)",
                     finishedMsg: "Tempo encerrado ({count} envios)",
                     runningMsg: "Executando ({remain}s restantes) — UID {uid}",
                     historyTitle: "Histórico de Comandos",
@@ -1022,9 +1022,9 @@
         const commandHistory = [];
 
         const timedRunners = {
-            black: { running: false, stopRequested: false, countdownId: null, sleepTimerId: null },
-            notify: { running: false, stopRequested: false, countdownId: null, sleepTimerId: null },
-            preset: { running: false, stopRequested: false, countdownId: null, sleepTimerId: null }
+            black: { running: false, stopRequested: false, runId: 0, count: 0, countdownId: null, sleepTimerId: null, config: null },
+            notify: { running: false, stopRequested: false, runId: 0, count: 0, countdownId: null, sleepTimerId: null, config: null },
+            preset: { running: false, stopRequested: false, runId: 0, count: 0, countdownId: null, sleepTimerId: null, config: null }
         };
 
         function getPresetText() {
@@ -1196,9 +1196,9 @@
             btn.innerHTML = `<i class="fa-solid fa-bolt"></i><span id="txt-preset-once-btn">${ut.presetOnceBtn}</span>`;
         }
 
-        function sleepInterruptible(runner, ms) {
+        function sleepInterruptible(runner, runId, ms) {
             return new Promise((resolve) => {
-                if (runner.stopRequested || ms <= 0) {
+                if (runner.stopRequested || runner.runId !== runId || ms <= 0) {
                     resolve();
                     return;
                 }
@@ -1220,6 +1220,31 @@
             }
         }
 
+        function resetRunnerUI(runner, statusText = null) {
+            clearRunnerTimers(runner);
+            runner.running = false;
+            runner.stopRequested = false;
+
+            const cfg = runner.config;
+            if (!cfg) return;
+
+            const startBtn = document.getElementById(cfg.startBtnId);
+            const stopBtn = document.getElementById(cfg.stopBtnId);
+            const badgeEl = document.getElementById(cfg.badgeId);
+            const statusEl = document.getElementById(cfg.statusId);
+
+            if (badgeEl) badgeEl.textContent = "0s";
+            if (startBtn) {
+                startBtn.disabled = false;
+                startBtn.innerHTML = cfg.startBtnHtmlBuilder();
+            }
+            if (stopBtn) stopBtn.disabled = true;
+            if (statusEl && statusText !== null) {
+                statusEl.classList.remove("hidden");
+                statusEl.textContent = statusText;
+            }
+        }
+
         async function runTimedMultiUidLoop({
             runnerKey,
             uids,
@@ -1237,21 +1262,25 @@
         }) {
             const ut = i18n[currentLang].uidTools;
             const runner = timedRunners[runnerKey];
+            const runId = ++runner.runId;
+            runner.config = { badgeId, statusId, startBtnId, stopBtnId, startBtnHtmlBuilder };
+            runner.count = 0;
+            runner.running = true;
+            runner.stopRequested = false;
+
             const startBtn = document.getElementById(startBtnId);
             const stopBtn = document.getElementById(stopBtnId);
             const badgeEl = document.getElementById(badgeId);
             const statusEl = document.getElementById(statusId);
 
-            runner.running = true;
-            runner.stopRequested = false;
             startBtn.disabled = true;
             stopBtn.disabled = false;
             statusEl.classList.remove("hidden");
 
             const endTime = Date.now() + durationSec * 1000;
-            let dispatchCount = 0;
 
             const updateCountdown = () => {
+                if (runner.runId !== runId) return 0;
                 const remainSec = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
                 if (badgeEl) badgeEl.textContent = `${remainSec}s`;
                 return remainSec;
@@ -1259,11 +1288,12 @@
 
             updateCountdown();
             runner.countdownId = setInterval(() => {
+                if (!runner.running || runner.stopRequested || runner.runId !== runId) return;
                 updateCountdown();
             }, 250);
 
             let uidIndex = 0;
-            while (!runner.stopRequested && Date.now() < endTime) {
+            while (!runner.stopRequested && runner.runId === runId && Date.now() < endTime) {
                 const uid = uids[uidIndex % uids.length];
                 uidIndex++;
 
@@ -1273,12 +1303,15 @@
                     .replace("{uid}", uid);
 
                 const res = await dispatchProxyAction({ action, uid, text: messageText });
-                dispatchCount++;
+                if (runner.stopRequested || runner.runId !== runId) {
+                    break;
+                }
 
+                runner.count++;
                 const baseLabel = historyPrefix || (action === "black" ? ut.loopBlackLabel : ut.loopNotifyLabel);
                 appendCommandHistory({
                     mode: historyMode || action,
-                    label: `${baseLabel} #${dispatchCount}`,
+                    label: `${baseLabel} #${runner.count}`,
                     uid,
                     text: messageText,
                     ok: res.ok,
@@ -1286,37 +1319,27 @@
                 });
 
                 const timeLeftMs = endTime - Date.now();
-                if (runner.stopRequested || timeLeftMs <= 0) {
+                if (runner.stopRequested || runner.runId !== runId || timeLeftMs <= 0) {
                     break;
                 }
 
                 const waitMs = Math.min(intervalSec * 1000, timeLeftMs);
-                await sleepInterruptible(runner, waitMs);
+                await sleepInterruptible(runner, runId, waitMs);
             }
 
-            const wasStopped = runner.stopRequested;
-            clearRunnerTimers(runner);
-            runner.running = false;
-            runner.stopRequested = false;
-
-            if (badgeEl) badgeEl.textContent = "0s";
-            startBtn.disabled = false;
-            stopBtn.disabled = true;
-            startBtn.innerHTML = startBtnHtmlBuilder();
-
-            statusEl.textContent = wasStopped
-                ? ut.stoppedMsg.replace("{count}", String(dispatchCount))
-                : ut.finishedMsg.replace("{count}", String(dispatchCount));
+            if (runner.runId === runId && !runner.stopRequested) {
+                resetRunnerUI(runner, ut.finishedMsg.replace("{count}", String(runner.count)));
+            }
         }
 
-        function stopRunner(runnerKey) {
+        function stopAndResetRunner(runnerKey) {
+            const ut = i18n[currentLang].uidTools;
             const runner = timedRunners[runnerKey];
-            if (!runner.running) return;
+            const count = runner.count || 0;
+            runner.runId++;
             runner.stopRequested = true;
-            if (runner.sleepTimerId) {
-                clearTimeout(runner.sleepTimerId);
-                runner.sleepTimerId = null;
-            }
+            runner.running = false;
+            resetRunnerUI(runner, ut.stoppedMsg.replace("{count}", String(count)));
         }
 
         async function startTimedBlack() {
@@ -1345,7 +1368,7 @@
         }
 
         function stopTimedBlack() {
-            stopRunner("black");
+            stopAndResetRunner("black");
         }
 
         async function startTimedNotify() {
@@ -1376,7 +1399,7 @@
         }
 
         function stopTimedNotify() {
-            stopRunner("notify");
+            stopAndResetRunner("notify");
         }
 
         async function startTimedPreset() {
@@ -1409,7 +1432,7 @@
         }
 
         function stopTimedPreset() {
-            stopRunner("preset");
+            stopAndResetRunner("preset");
         }
 
         function renderProfileView(data, uid) {
