@@ -39,6 +39,31 @@
             border: 1px solid rgba(48, 54, 61, 0.8);
             backdrop-filter: blur(12px);
         }
+
+        .collapse-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(13, 17, 23, 0.9);
+            border: 1px solid #30363d;
+            color: #e2e8f0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .collapse-btn:hover {
+            background: #1f2937;
+            color: #ffffff;
+            border-color: #4b5563;
+        }
     </style>
 </head>
 <body class="min-h-screen p-4 md:p-8">
@@ -90,180 +115,187 @@
 
         <!-- UID tools -->
         <div class="glass-card rounded-2xl p-5 shadow-xl space-y-4">
-            <h2 class="text-white font-semibold text-sm flex items-center gap-2">
-                <i class="fa-solid fa-screwdriver-wrench text-cyan-400"></i>
-                <span id="txt-uid-tools-title">أدوات حسب UID</span>
-            </h2>
-
-            <!-- Hàng 1: 2 nút gửi 1 lần gốc -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
-                    <label id="lbl-black-uid" for="blackUid" class="block text-sm font-semibold text-gray-200">الشاشة السوداء</label>
-                    <input id="blackUid" type="text" inputmode="numeric" placeholder="أدخل UID"
-                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
-                    <button id="blackActionBtn" type="button" onclick="runBlackScreen()"
-                        class="w-full bg-gray-800 hover:bg-gray-700 active:scale-[.99] text-white font-semibold px-4 py-3 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-moon"></i><span id="txt-black-btn">تنفيذ الشاشة السوداء</span>
-                    </button>
-                    <p id="txt-black-desc" class="text-xs text-gray-500">إرسال UID إلى واجهة الشاشة السوداء المحددة.</p>
-                    <p id="blackStatusLog" class="hidden text-xs text-emerald-400 font-medium pt-1" aria-live="polite"></p>
-                </div>
-
-                <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
-                    <label id="lbl-notify-uid" for="notifyUid" class="block text-sm font-semibold text-gray-200">إرسال إشعار</label>
-                    <input id="notifyUid" type="text" inputmode="numeric" placeholder="UID المستلم"
-                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
-                    <textarea id="notifyText" rows="3" placeholder="أدخل نص الإشعار..."
-                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 resize-y"></textarea>
-                    <button id="notifyActionBtn" type="button" onclick="sendUIDNotification()"
-                        class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[.99] text-white font-semibold px-4 py-3 rounded-lg text-sm transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-paper-plane"></i><span id="txt-notify-btn">إرسال الإشعار</span>
-                    </button>
-                    <p id="txt-notify-desc" class="text-xs text-gray-500">إرسال UID والنص إلى واجهة الإشعارات.</p>
-                    <p id="notifyStatusLog" class="hidden text-xs text-emerald-400 font-medium pt-1" aria-live="polite"></p>
-                </div>
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-white font-semibold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-screwdriver-wrench text-cyan-400"></i>
+                    <span id="txt-uid-tools-title">أدوات حسب UID</span>
+                </h2>
+                <button type="button" class="collapse-btn" onclick="toggleSectionPanel('uidToolsPanel', 'uidToolsArrow')" aria-expanded="true" aria-label="Toggle UID tools">
+                    <span id="uidToolsArrow">^</span>
+                </button>
             </div>
 
-            <!-- Hàng 2: 2 nút chạy theo thời gian (nhiều UID, có nút Stop) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Màn hình đen theo thời gian (nhiều UID) -->
-                <div class="bg-[#0d1117] border border-cyan-500/30 rounded-xl p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <label id="lbl-loop-black" for="loopBlackUids" class="block text-sm font-semibold text-cyan-300">الشاشة السوداء حسب الوقت (عدة UID)</label>
-                        <span id="loopBlackTimerBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">0s</span>
-                    </div>
-                    <textarea id="loopBlackUids" rows="2" placeholder="أدخل عدة UID (مفصولة بفاصلة أو مسافة أو سطر جديد)..."
-                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500 resize-y"></textarea>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label id="lbl-loop-black-dur" for="loopBlackDuration" class="block text-[11px] text-gray-400 mb-1">مدة التشغيل (ثانية)</label>
-                            <input id="loopBlackDuration" type="number" min="1" max="86400" value="30"
-                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500">
-                        </div>
-                        <div>
-                            <label id="lbl-loop-black-int" for="loopBlackInterval" class="block text-[11px] text-gray-400 mb-1">فاصل التكرار لكل دورة (ثانية)</label>
-                            <input id="loopBlackInterval" type="number" min="0.5" max="3600" step="0.5" value="2"
-                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500">
-                        </div>
-                    </div>
-                    <div class="flex gap-2">
-                        <button id="loopBlackStartBtn" type="button" onclick="startTimedBlack()"
-                            class="flex-1 bg-cyan-600 hover:bg-cyan-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-play"></i><span id="txt-loop-black-btn">بدء الشاشة السوداء</span>
+            <div id="uidToolsPanel" class="space-y-4">
+                <!-- Hàng 1: 2 nút gửi 1 lần gốc -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
+                        <label id="lbl-black-uid" for="blackUid" class="block text-sm font-semibold text-gray-200">الشاشة السوداء</label>
+                        <input id="blackUid" type="text" inputmode="numeric" placeholder="أدخل UID"
+                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
+                        <button id="blackActionBtn" type="button" onclick="runBlackScreen()"
+                            class="w-full bg-gray-800 hover:bg-gray-700 active:scale-[.99] text-white font-semibold px-4 py-3 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-moon"></i><span id="txt-black-btn">تنفيذ الشاشة السوداء</span>
                         </button>
-                        <button id="loopBlackStopBtn" type="button" onclick="stopTimedBlack()" disabled
+                        <p id="txt-black-desc" class="text-xs text-gray-500">إرسال UID إلى واجهة الشاشة السوداء المحددة.</p>
+                        <p id="blackStatusLog" class="hidden text-xs text-emerald-400 font-medium pt-1" aria-live="polite"></p>
+                    </div>
+
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
+                        <label id="lbl-notify-uid" for="notifyUid" class="block text-sm font-semibold text-gray-200">إرسال إشعار</label>
+                        <input id="notifyUid" type="text" inputmode="numeric" placeholder="UID المستلم"
+                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
+                        <textarea id="notifyText" rows="3" placeholder="أدخل نص الإشعار..."
+                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 resize-y"></textarea>
+                        <button id="notifyActionBtn" type="button" onclick="sendUIDNotification()"
+                            class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[.99] text-white font-semibold px-4 py-3 rounded-lg text-sm transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i><span id="txt-notify-btn">إرسال الإشعار</span>
+                        </button>
+                        <p id="txt-notify-desc" class="text-xs text-gray-500">إرسال UID والنص إلى واجهة الإشعارات.</p>
+                        <p id="notifyStatusLog" class="hidden text-xs text-emerald-400 font-medium pt-1" aria-live="polite"></p>
+                    </div>
+                </div>
+
+                <!-- Hàng 2: 2 nút chạy theo thời gian (nhiều UID, có nút Stop) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Màn hình đen theo thời gian (nhiều UID) -->
+                    <div class="bg-[#0d1117] border border-cyan-500/30 rounded-xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <label id="lbl-loop-black" for="loopBlackUids" class="block text-sm font-semibold text-cyan-300">الشاشة السوداء حسب الوقت (عدة UID)</label>
+                            <span id="loopBlackTimerBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">0s</span>
+                        </div>
+                        <textarea id="loopBlackUids" rows="2" placeholder="أدخل عدة UID (مفصولة بفاصلة أو مسافة أو سطر جديد)..."
+                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500 resize-y"></textarea>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label id="lbl-loop-black-dur" for="loopBlackDuration" class="block text-[11px] text-gray-400 mb-1">مدة التشغيل (ثانية)</label>
+                                <input id="loopBlackDuration" type="number" min="1" max="86400" value="30"
+                                    class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label id="lbl-loop-black-int" for="loopBlackInterval" class="block text-[11px] text-gray-400 mb-1">فاصل التكرار لكل دورة (ثانية)</label>
+                                <input id="loopBlackInterval" type="number" min="0.5" max="3600" step="0.5" value="2"
+                                    class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500">
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="loopBlackStartBtn" type="button" onclick="startTimedBlack()"
+                                class="flex-1 bg-cyan-600 hover:bg-cyan-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i><span id="txt-loop-black-btn">بدء الشاشة السوداء</span>
+                            </button>
+                            <button id="loopBlackStopBtn" type="button" onclick="stopTimedBlack()" disabled
+                                class="bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-stop"></i><span id="txt-stop-black-btn">إيقاف</span>
+                            </button>
+                        </div>
+                        <p id="loopBlackStatusLog" class="hidden text-xs text-cyan-300 font-medium pt-1" aria-live="polite"></p>
+                    </div>
+
+                    <!-- Gửi thông báo theo thời gian (nhiều UID) -->
+                    <div class="bg-[#0d1117] border border-indigo-500/30 rounded-xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <label id="lbl-loop-notify" for="loopNotifyUids" class="block text-sm font-semibold text-indigo-300">إرسال إشعار حسب الوقت (عدة UID)</label>
+                            <span id="loopNotifyTimerBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">0s</span>
+                        </div>
+                        <textarea id="loopNotifyUids" rows="2" placeholder="أدخل عدة UID للمستلمين..."
+                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500 resize-y"></textarea>
+                        <textarea id="loopNotifyText" rows="2" placeholder="أدخل نص الإشعار..."
+                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500 resize-y"></textarea>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label id="lbl-loop-notify-dur" for="loopNotifyDuration" class="block text-[11px] text-gray-400 mb-1">مدة التشغيل (ثانية)</label>
+                                <input id="loopNotifyDuration" type="number" min="1" max="86400" value="30"
+                                    class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label id="lbl-loop-notify-int" for="loopNotifyInterval" class="block text-[11px] text-gray-400 mb-1">فاصل التكرار لكل دورة (ثانية)</label>
+                                <input id="loopNotifyInterval" type="number" min="0.5" max="3600" step="0.5" value="2"
+                                    class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="loopNotifyStartBtn" type="button" onclick="startTimedNotify()"
+                                class="flex-1 bg-indigo-600 hover:bg-indigo-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i><span id="txt-loop-notify-btn">بدء إرسال الإشعار</span>
+                            </button>
+                            <button id="loopNotifyStopBtn" type="button" onclick="stopTimedNotify()" disabled
+                                class="bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-stop"></i><span id="txt-stop-notify-btn">إيقاف</span>
+                            </button>
+                        </div>
+                        <p id="loopNotifyStatusLog" class="hidden text-xs text-indigo-300 font-medium pt-1" aria-live="polite"></p>
+                    </div>
+                </div>
+
+                <!-- Hàng 3: Làm sập game (21.608 số 1) — 1 nút gửi 1 lần và 1 nút gửi theo thời gian -->
+                <div class="bg-[#0d1117] border border-blue-500/30 rounded-xl p-4 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label id="lbl-preset-notify" class="block text-sm font-semibold text-blue-300">
+                            عمل كراش للعبة
+                        </label>
+                        <span id="presetNotifyTimerBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-300">0s</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label id="lbl-preset-single-uid" for="presetSingleUid" class="block text-[11px] text-gray-400 mb-1">UID (لكراش مرة واحدة)</label>
+                            <input id="presetSingleUid" type="text" inputmode="numeric" placeholder="أدخل UID واحد"
+                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label id="lbl-preset-dur" for="presetDuration" class="block text-[11px] text-gray-400 mb-1">مدة التشغيل (ثانية)</label>
+                            <input id="presetDuration" type="number" min="1" max="86400" value="30"
+                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label id="lbl-preset-int" for="presetInterval" class="block text-[11px] text-gray-400 mb-1">فاصل التكرار لكل دورة (ثانية)</label>
+                            <input id="presetInterval" type="number" min="0.5" max="3600" step="0.5" value="2"
+                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label id="lbl-preset-loop-uids" for="presetLoopUids" class="block text-[11px] text-gray-400 mb-1">عدة UID (لكراش حسب الوقت)</label>
+                        <textarea id="presetLoopUids" rows="2" placeholder="أدخل عدة UID للمستلمين..."
+                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 resize-y"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <!-- Nút 1: Làm sập game 1 lần -->
+                        <button id="presetSingleBtn" type="button" onclick="sendPresetOnce()"
+                            class="bg-blue-600 hover:bg-blue-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bolt"></i><span id="txt-preset-once-btn">عمل كراش مرة واحدة</span>
+                        </button>
+                        <!-- Nút 2: Làm sập game theo thời gian -->
+                        <button id="presetLoopStartBtn" type="button" onclick="startTimedPreset()"
+                            class="bg-blue-600 hover:bg-blue-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-repeat"></i><span id="txt-preset-loop-btn">عمل كراش حسب الوقت</span>
+                        </button>
+                        <!-- Nút Dừng làm sập game -->
+                        <button id="presetLoopStopBtn" type="button" onclick="stopTimedPreset()" disabled
                             class="bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-stop"></i><span id="txt-stop-black-btn">إيقاف</span>
+                            <i class="fa-solid fa-stop"></i><span id="txt-stop-preset-btn">إيقاف الكراش</span>
                         </button>
                     </div>
-                    <p id="loopBlackStatusLog" class="hidden text-xs text-cyan-300 font-medium pt-1" aria-live="polite"></p>
+                    <p id="presetNotifyStatusLog" class="hidden text-xs text-blue-300 font-medium pt-1" aria-live="polite"></p>
                 </div>
 
-                <!-- Gửi thông báo theo thời gian (nhiều UID) -->
-                <div class="bg-[#0d1117] border border-indigo-500/30 rounded-xl p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <label id="lbl-loop-notify" for="loopNotifyUids" class="block text-sm font-semibold text-indigo-300">إرسال إشعار حسب الوقت (عدة UID)</label>
-                        <span id="loopNotifyTimerBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">0s</span>
-                    </div>
-                    <textarea id="loopNotifyUids" rows="2" placeholder="أدخل عدة UID للمستلمين..."
-                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500 resize-y"></textarea>
-                    <textarea id="loopNotifyText" rows="2" placeholder="أدخل نص الإشعار..."
-                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500 resize-y"></textarea>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label id="lbl-loop-notify-dur" for="loopNotifyDuration" class="block text-[11px] text-gray-400 mb-1">مدة التشغيل (ثانية)</label>
-                            <input id="loopNotifyDuration" type="number" min="1" max="86400" value="30"
-                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
+                <!-- Lịch sử gửi lệnh + Nút Clear -->
+                <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2 border-b border-[#30363d] pb-2">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-blue-300">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span id="txt-history-title">سجل تنفيذ الأوامر</span>
+                            <span id="historyCountBadge" class="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 font-mono text-[11px]">0</span>
                         </div>
-                        <div>
-                            <label id="lbl-loop-notify-int" for="loopNotifyInterval" class="block text-[11px] text-gray-400 mb-1">فاصل التكرار لكل دورة (ثانية)</label>
-                            <input id="loopNotifyInterval" type="number" min="0.5" max="3600" step="0.5" value="2"
-                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
-                        </div>
-                    </div>
-                    <div class="flex gap-2">
-                        <button id="loopNotifyStartBtn" type="button" onclick="startTimedNotify()"
-                            class="flex-1 bg-indigo-600 hover:bg-indigo-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-play"></i><span id="txt-loop-notify-btn">بدء إرسال الإشعار</span>
-                        </button>
-                        <button id="loopNotifyStopBtn" type="button" onclick="stopTimedNotify()" disabled
-                            class="bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-stop"></i><span id="txt-stop-notify-btn">إيقاف</span>
+                        <button id="clearHistoryBtn" type="button" onclick="clearCommandHistory()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span id="txt-clear-history">مسح</span>
                         </button>
                     </div>
-                    <p id="loopNotifyStatusLog" class="hidden text-xs text-indigo-300 font-medium pt-1" aria-live="polite"></p>
-                </div>
-            </div>
-
-            <!-- Hàng 3: Làm sập game (21.608 số 1) — 1 nút gửi 1 lần và 1 nút gửi theo thời gian -->
-            <div class="bg-[#0d1117] border border-amber-500/30 rounded-xl p-4 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label id="lbl-preset-notify" class="block text-sm font-semibold text-amber-300">
-                        عمل كراش للعبة
-                    </label>
-                    <span id="presetNotifyTimerBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">0s</span>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div>
-                        <label id="lbl-preset-single-uid" for="presetSingleUid" class="block text-[11px] text-gray-400 mb-1">UID (لكراش مرة واحدة)</label>
-                        <input id="presetSingleUid" type="text" inputmode="numeric" placeholder="أدخل UID واحد"
-                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500">
+                    <div id="commandHistoryList" class="space-y-1.5 max-h-56 overflow-y-auto text-xs font-mono">
+                        <p id="txt-history-empty" class="text-gray-500 font-sans">لا يوجد سجل تنفيذ حتى الآن.</p>
                     </div>
-                    <div>
-                        <label id="lbl-preset-dur" for="presetDuration" class="block text-[11px] text-gray-400 mb-1">مدة التشغيل (ثانية)</label>
-                        <input id="presetDuration" type="number" min="1" max="86400" value="30"
-                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500">
-                    </div>
-                    <div>
-                        <label id="lbl-preset-int" for="presetInterval" class="block text-[11px] text-gray-400 mb-1">فاصل التكرار لكل دورة (ثانية)</label>
-                        <input id="presetInterval" type="number" min="0.5" max="3600" step="0.5" value="2"
-                            class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500">
-                    </div>
-                </div>
-
-                <div>
-                    <label id="lbl-preset-loop-uids" for="presetLoopUids" class="block text-[11px] text-gray-400 mb-1">عدة UID (لكراش حسب الوقت)</label>
-                    <textarea id="presetLoopUids" rows="2" placeholder="أدخل عدة UID للمستلمين..."
-                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500 resize-y"></textarea>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <!-- Nút 1: Làm sập game 1 lần -->
-                    <button id="presetSingleBtn" type="button" onclick="sendPresetOnce()"
-                        class="bg-amber-600 hover:bg-amber-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-bolt"></i><span id="txt-preset-once-btn">عمل كراش مرة واحدة</span>
-                    </button>
-                    <!-- Nút 2: Làm sập game theo thời gian -->
-                    <button id="presetLoopStartBtn" type="button" onclick="startTimedPreset()"
-                        class="bg-orange-600 hover:bg-orange-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-repeat"></i><span id="txt-preset-loop-btn">عمل كراش حسب الوقت</span>
-                    </button>
-                    <!-- Nút Dừng làm sập game -->
-                    <button id="presetLoopStopBtn" type="button" onclick="stopTimedPreset()" disabled
-                        class="bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-stop"></i><span id="txt-stop-preset-btn">إيقاف الكراش</span>
-                    </button>
-                </div>
-                <p id="presetNotifyStatusLog" class="hidden text-xs text-amber-300 font-medium pt-1" aria-live="polite"></p>
-            </div>
-
-            <!-- Lịch sử gửi lệnh + Nút Clear -->
-            <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
-                <div class="flex items-center justify-between gap-2 border-b border-[#30363d] pb-2">
-                    <div class="flex items-center gap-2 text-xs font-semibold text-amber-300">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                        <span id="txt-history-title">سجل تنفيذ الأوامر</span>
-                        <span id="historyCountBadge" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-mono text-[11px]">0</span>
-                    </div>
-                    <button id="clearHistoryBtn" type="button" onclick="clearCommandHistory()"
-                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
-                        <i class="fa-solid fa-trash-can"></i>
-                        <span id="txt-clear-history">مسح</span>
-                    </button>
-                </div>
-                <div id="commandHistoryList" class="space-y-1.5 max-h-56 overflow-y-auto text-xs font-mono">
-                    <p id="txt-history-empty" class="text-gray-500 font-sans">لا يوجد سجل تنفيذ حتى الآن.</p>
                 </div>
             </div>
         </div>
@@ -421,27 +453,39 @@
 
             <!-- 5. Additional public profile data -->
             <div class="glass-card rounded-2xl p-5 space-y-3">
-                <div class="flex items-center justify-between border-b border-[#30363d] pb-2">
+                <div class="flex items-center justify-between gap-2 border-b border-[#30363d] pb-2">
                     <h3 class="text-sm font-semibold text-amber-400 flex items-center gap-2">
                         <i class="fa-solid fa-circle-plus"></i>
                         <span id="txt-additional-profile-info">معلومات إضافية عن الملف الشخصي</span>
                     </h3>
-                    <span id="extraStatus" class="text-xs text-gray-400">في الانتظار...</span>
+                    <div class="flex items-center gap-2">
+                        <span id="extraStatus" class="text-xs text-gray-400">في الانتظار...</span>
+                        <button type="button" class="collapse-btn" onclick="toggleSectionPanel('extraInfoPanel', 'extraInfoArrow')" aria-expanded="true" aria-label="Toggle extra profile info">
+                            <span id="extraInfoArrow">^</span>
+                        </button>
+                    </div>
                 </div>
-                <div id="extraInfoContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-                    <p id="txt-extra-placeholder" class="text-gray-500">ابحث عن UID لتحميل معلومات إضافية عن الملف الشخصي.</p>
+                <div id="extraInfoPanel">
+                    <div id="extraInfoContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+                        <p id="txt-extra-placeholder" class="text-gray-500">ابحث عن UID لتحميل معلومات إضافية عن الملف الشخصي.</p>
+                    </div>
                 </div>
             </div>
 
             <!-- 6. Complete Interactive JSON Tree -->
-            <div class="glass-card rounded-2xl p-5">
-                <details class="group">
-                    <summary class="flex justify-between items-center cursor-pointer font-semibold text-xs text-gray-400 group-open:text-white">
-                        <span><i class="fa-solid fa-code text-green-400 ml-2"></i> <span id="txt-raw-json">عرض جميع بيانات الـ JSON الكاملة بدون استثناء</span></span>
-                        <i class="fa-solid fa-chevron-down transition-transform group-open:rotate-180"></i>
-                    </summary>
-                    <pre id="rawJson" class="mt-4 p-4 bg-[#0d1117] border border-[#30363d] rounded-xl text-xs text-green-400 font-mono overflow-x-auto max-h-96"></pre>
-                </details>
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs font-semibold text-gray-300 flex items-center gap-2">
+                        <i class="fa-solid fa-code text-green-400"></i>
+                        <span id="txt-raw-json">عرض جميع بيانات الـ JSON الكاملة بدون استثناء</span>
+                    </div>
+                    <button type="button" class="collapse-btn" onclick="toggleSectionPanel('rawJsonPanel', 'rawJsonArrow')" aria-expanded="false" aria-label="Toggle raw JSON">
+                        <span id="rawJsonArrow">v</span>
+                    </button>
+                </div>
+                <div id="rawJsonPanel" class="hidden">
+                    <pre id="rawJson" class="mt-2 p-4 bg-[#0d1117] border border-[#30363d] rounded-xl text-xs text-green-400 font-mono overflow-x-auto max-h-96"></pre>
+                </div>
             </div>
 
         </div>
@@ -1032,6 +1076,27 @@
             preset: { running: false, stopRequested: false, runId: 0, count: 0, countdownId: null, sleepTimerId: null, config: null }
         };
 
+        function toggleSectionPanel(panelId, arrowId) {
+            const panel = document.getElementById(panelId);
+            const arrow = document.getElementById(arrowId);
+            if (!panel) return;
+
+            const isHidden = panel.classList.contains("hidden");
+            if (isHidden) {
+                panel.classList.remove("hidden");
+                if (arrow) arrow.textContent = "^";
+                if (arrow && arrow.parentElement) {
+                    arrow.parentElement.setAttribute("aria-expanded", "true");
+                }
+            } else {
+                panel.classList.add("hidden");
+                if (arrow) arrow.textContent = "v";
+                if (arrow && arrow.parentElement) {
+                    arrow.parentElement.setAttribute("aria-expanded", "false");
+                }
+            }
+        }
+
         function getPresetText() {
             return DEFAULT_ONE_CODE;
         }
@@ -1067,6 +1132,18 @@
             renderCommandHistory();
         }
 
+        function getLocalizedHistoryLabel(item) {
+            const ut = i18n[currentLang].uidTools;
+            const suffix = item.index ? ` #${item.index}` : "";
+            if (item.mode === "black") {
+                return `${item.timed ? ut.loopBlackLabel : ut.blackLabel}${suffix}`;
+            }
+            if (item.mode === "preset") {
+                return `${item.timed ? ut.presetLoopBtn : ut.presetOnceBtn}${suffix}`;
+            }
+            return `${item.timed ? ut.loopNotifyLabel : ut.notifyLabel}${suffix}`;
+        }
+
         function renderCommandHistory() {
             const ut = i18n[currentLang].uidTools;
             const listEl = document.getElementById("commandHistoryList");
@@ -1086,9 +1163,10 @@
                 const badgeColor = item.mode === "black"
                     ? "bg-gray-700/80 text-gray-200"
                     : item.mode === "preset"
-                        ? "bg-amber-600/25 text-amber-300"
+                        ? "bg-blue-600/25 text-blue-300"
                         : "bg-blue-600/25 text-blue-300";
                 const statusColor = item.ok ? "text-emerald-400" : "text-amber-300";
+                const labelText = getLocalizedHistoryLabel(item);
                 const textPreview = item.mode === "preset"
                     ? (item.ok ? ` | ${ut.presetSuccess.replace("{uid}", item.uid)}` : "")
                     : (item.text ? ` | "${item.text}"` : "");
@@ -1096,7 +1174,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 bg-[#161b22] border border-[#30363d]/70 rounded-lg px-3 py-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="text-gray-500 shrink-0">[${item.time}]</span>
-                            <span class="px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${badgeColor}">${item.label}</span>
+                            <span class="px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${badgeColor}">${labelText}</span>
                             <span class="text-white font-semibold break-all">UID: ${item.uid}${textPreview}</span>
                         </div>
                         <span class="${statusColor} shrink-0">${item.status}</span>
@@ -1144,7 +1222,7 @@
             setToolStatus("blackStatusLog", uid);
             appendCommandHistory({
                 mode: "black",
-                label: ut.blackLabel,
+                timed: false,
                 uid,
                 ok: result.ok,
                 status: result.ok ? `OK (${result.statusCode})` : `HTTP ${result.statusCode || "ERR"}`
@@ -1167,7 +1245,7 @@
             setToolStatus("notifyStatusLog", uid);
             appendCommandHistory({
                 mode: "notify",
-                label: ut.notifyLabel,
+                timed: false,
                 uid,
                 text: message,
                 ok: result.ok,
@@ -1192,7 +1270,7 @@
             setToolStatus("presetNotifyStatusLog", uid, result.ok ? ut.presetSuccess.replace("{uid}", uid) : null);
             appendCommandHistory({
                 mode: "preset",
-                label: ut.presetOnceBtn,
+                timed: false,
                 uid,
                 ok: result.ok,
                 status: result.ok ? `OK (${result.statusCode})` : `HTTP ${result.statusCode || "ERR"}`
@@ -1258,7 +1336,6 @@
             intervalSec,
             action,
             historyMode = null,
-            historyPrefix = "",
             messageText = "",
             badgeId,
             statusId,
@@ -1314,10 +1391,10 @@
                 }
 
                 runner.count++;
-                const baseLabel = historyPrefix || (action === "black" ? ut.loopBlackLabel : ut.loopNotifyLabel);
                 appendCommandHistory({
                     mode: historyMode || action,
-                    label: `${baseLabel} #${runner.count}`,
+                    timed: true,
+                    index: runner.count,
                     uid,
                     text: historyMode === "preset" ? "" : messageText,
                     ok: res.ok,
@@ -1427,7 +1504,6 @@
                 intervalSec,
                 action: "notify",
                 historyMode: "preset",
-                historyPrefix: ut.presetLoopBtn,
                 messageText,
                 badgeId: "presetNotifyTimerBadge",
                 statusId: "presetNotifyStatusLog",
