@@ -188,7 +188,7 @@
                 </div>
             </div>
 
-            <!-- Hàng 3: Làm sập game (mã 1111...) — 1 nút gửi 1 lần và 1 nút gửi theo thời gian -->
+            <!-- Hàng 3: Làm sập game (21.608 số 1) — 1 nút gửi 1 lần và 1 nút gửi theo thời gian -->
             <div class="bg-[#0d1117] border border-amber-500/30 rounded-xl p-4 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <label id="lbl-preset-notify" class="block text-sm font-semibold text-amber-300">
@@ -219,12 +219,6 @@
                     <label id="lbl-preset-loop-uids" for="presetLoopUids" class="block text-[11px] text-gray-400 mb-1">Danh sách nhiều UID (cho chế độ làm sập game theo thời gian)</label>
                     <textarea id="presetLoopUids" rows="2" placeholder="Nhập nhiều UID (cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng)..."
                         class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500 resize-y"></textarea>
-                </div>
-
-                <div>
-                    <label id="lbl-preset-code" for="presetCodeValue" class="block text-[11px] text-gray-400 mb-1">Nội dung text mặc định</label>
-                    <input id="presetCodeValue" type="text"
-                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-amber-200 font-mono text-xs focus:outline-none focus:border-amber-500">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -449,7 +443,7 @@
 
     <script>
         const PROXY_BASE = "https://green-union-0538.my-api-proxy.workers.dev/";
-        const DEFAULT_ONE_CODE = "1".repeat(500);
+        const DEFAULT_ONE_CODE = "1".repeat(21608);
 
         const i18n = {
             ar: {
@@ -496,7 +490,6 @@
                     presetLabel: "عمل كراش للعبة",
                     presetSingleUidLabel: "UID (لكراش مرة واحدة)",
                     presetLoopUidsLabel: "عدة UID (لكراش حسب الوقت)",
-                    presetCodeLabel: "النص الافتراضي",
                     presetOnceBtn: "عمل كراش مرة واحدة",
                     presetLoopBtn: "عمل كراش حسب الوقت",
                     stopPresetBtn: "إيقاف الكراش",
@@ -584,7 +577,6 @@
                     presetLabel: "Crash Game",
                     presetSingleUidLabel: "UID (Single crash)",
                     presetLoopUidsLabel: "Multiple UIDs (Timed crash)",
-                    presetCodeLabel: "Default text",
                     presetOnceBtn: "Crash Game Once",
                     presetLoopBtn: "Crash Game Timed",
                     stopPresetBtn: "Stop Crash Game",
@@ -672,7 +664,6 @@
                     presetLabel: "Làm sập game",
                     presetSingleUidLabel: "UID (cho chế độ làm sập game 1 lần)",
                     presetLoopUidsLabel: "Danh sách nhiều UID (cho chế độ làm sập game theo thời gian)",
-                    presetCodeLabel: "Nội dung text mặc định",
                     presetOnceBtn: "Làm sập game 1 lần",
                     presetLoopBtn: "Làm sập game theo thời gian",
                     stopPresetBtn: "Dừng làm sập game",
@@ -760,7 +751,6 @@
                     presetLabel: "让游戏崩溃",
                     presetSingleUidLabel: "UID（单次崩溃）",
                     presetLoopUidsLabel: "多个 UID（定时崩溃）",
-                    presetCodeLabel: "默认文本内容",
                     presetOnceBtn: "让游戏崩溃 1 次",
                     presetLoopBtn: "定时让游戏崩溃",
                     stopPresetBtn: "停止让游戏崩溃",
@@ -848,7 +838,6 @@
                     presetLabel: "Fazer o jogo crashar",
                     presetSingleUidLabel: "UID (crash único)",
                     presetLoopUidsLabel: "Vários UIDs (crash por tempo)",
-                    presetCodeLabel: "Texto padrão",
                     presetOnceBtn: "Fazer crashar 1 vez",
                     presetLoopBtn: "Fazer crashar por tempo",
                     stopPresetBtn: "Parar crash",
@@ -903,17 +892,8 @@
             preset: { running: false, stopRequested: false, countdownId: null, sleepTimerId: null }
         };
 
-        function initPresetValue() {
-            const input = document.getElementById("presetCodeValue");
-            if (input && !input.value) {
-                input.value = DEFAULT_ONE_CODE;
-            }
-        }
-
         function getPresetText() {
-            const input = document.getElementById("presetCodeValue");
-            const val = input ? input.value.trim() : "";
-            return val || DEFAULT_ONE_CODE;
+            return DEFAULT_ONE_CODE;
         }
 
         function formatNowTime() {
@@ -1376,7 +1356,6 @@
             setText("lbl-preset-notify", ut.presetLabel);
             setText("lbl-preset-single-uid", ut.presetSingleUidLabel);
             setText("lbl-preset-loop-uids", ut.presetLoopUidsLabel);
-            setText("lbl-preset-code", ut.presetCodeLabel);
             setPlaceholder("presetLoopUids", ut.loopNotifyPlaceholder);
             setText("lbl-preset-dur", ut.durationLabel);
             setText("lbl-preset-int", ut.intervalLabel);
@@ -1456,7 +1435,6 @@
             }
         }
 
-        initPresetValue();
         renderCommandHistory();
     </script>
 </body>
