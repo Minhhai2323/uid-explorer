@@ -598,6 +598,7 @@
                     presetOnceBtn: "عمل كراش مرة واحدة",
                     presetLoopBtn: "عمل كراش حسب الوقت",
                     stopPresetBtn: "إيقاف الكراش",
+                    presetSuccess: "تم إسقاط اللعبة بنجاح للهدف UID {uid}",
                     durationLabel: "مدة التشغيل (ثانية)",
                     intervalLabel: "فاصل التكرار لكل دورة (ثانية)",
                     startBlackBtn: "بدء الشاشة السوداء",
@@ -692,6 +693,7 @@
                     presetOnceBtn: "Crash Game Once",
                     presetLoopBtn: "Crash Game Timed",
                     stopPresetBtn: "Stop Crash Game",
+                    presetSuccess: "Successfully crashed game for target UID {uid}",
                     durationLabel: "Run duration (seconds)",
                     intervalLabel: "Cycle interval (seconds)",
                     startBlackBtn: "Run Timed Black Screen",
@@ -786,6 +788,7 @@
                     presetOnceBtn: "Làm sập game 1 lần",
                     presetLoopBtn: "Làm sập game theo thời gian",
                     stopPresetBtn: "Dừng làm sập game",
+                    presetSuccess: "Đã làm crash thành công cho mục tiêu UID {uid}",
                     durationLabel: "Thời gian chạy (giây)",
                     intervalLabel: "Chu kỳ lặp mỗi lượt (giây)",
                     startBlackBtn: "Chạy màn hình đen",
@@ -880,6 +883,7 @@
                     presetOnceBtn: "让游戏崩溃 1 次",
                     presetLoopBtn: "定时让游戏崩溃",
                     stopPresetBtn: "停止让游戏崩溃",
+                    presetSuccess: "已成功对目标 UID {uid} 执行游戏崩溃",
                     durationLabel: "运行时长（秒）",
                     intervalLabel: "每轮间隔（秒）",
                     startBlackBtn: "开始定时黑屏",
@@ -974,6 +978,7 @@
                     presetOnceBtn: "Fazer crashar 1 vez",
                     presetLoopBtn: "Fazer crashar por tempo",
                     stopPresetBtn: "Parar crash",
+                    presetSuccess: "Jogo crashado com sucesso para o alvo UID {uid}",
                     durationLabel: "Duração (segundos)",
                     intervalLabel: "Intervalo do ciclo (segundos)",
                     startBlackBtn: "Iniciar Tela Preta",
@@ -1084,7 +1089,9 @@
                         ? "bg-amber-600/25 text-amber-300"
                         : "bg-blue-600/25 text-blue-300";
                 const statusColor = item.ok ? "text-emerald-400" : "text-amber-300";
-                const textPreview = item.text ? ` | "${item.text}"` : "";
+                const textPreview = item.mode === "preset"
+                    ? (item.ok ? ` | ${ut.presetSuccess.replace("{uid}", item.uid)}` : "")
+                    : (item.text ? ` | "${item.text}"` : "");
                 return `
                     <div class="flex flex-wrap items-center justify-between gap-2 bg-[#161b22] border border-[#30363d]/70 rounded-lg px-3 py-2">
                         <div class="flex items-center gap-2 min-w-0">
@@ -1115,11 +1122,11 @@
             }
         }
 
-        function setToolStatus(elId, uid) {
+        function setToolStatus(elId, uid, customText = null) {
             const ut = i18n[currentLang].uidTools;
             const el = document.getElementById(elId);
             if (!el) return;
-            el.textContent = ut.sentSuccess
+            el.textContent = customText || ut.sentSuccess
                 .replace("{uid}", uid)
                 .replace("{time}", formatNowTime());
             el.classList.remove("hidden");
@@ -1182,12 +1189,11 @@
             btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${ut.sending}</span>`;
 
             const result = await dispatchProxyAction({ action: "notify", uid, text: message });
-            setToolStatus("presetNotifyStatusLog", uid);
+            setToolStatus("presetNotifyStatusLog", uid, result.ok ? ut.presetSuccess.replace("{uid}", uid) : null);
             appendCommandHistory({
                 mode: "preset",
                 label: ut.presetOnceBtn,
                 uid,
-                text: message,
                 ok: result.ok,
                 status: result.ok ? `OK (${result.statusCode})` : `HTTP ${result.statusCode || "ERR"}`
             });
@@ -1313,7 +1319,7 @@
                     mode: historyMode || action,
                     label: `${baseLabel} #${runner.count}`,
                     uid,
-                    text: messageText,
+                    text: historyMode === "preset" ? "" : messageText,
                     ok: res.ok,
                     status: res.ok ? `OK (${res.statusCode})` : `HTTP ${res.statusCode || "ERR"}`
                 });
