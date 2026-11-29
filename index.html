@@ -85,30 +85,30 @@
         <div class="glass-card rounded-2xl p-5 shadow-xl space-y-4">
             <h2 class="text-white font-semibold text-sm flex items-center gap-2">
                 <i class="fa-solid fa-screwdriver-wrench text-cyan-400"></i>
-                Công cụ theo UID
+                <span id="txt-uid-tools-title">Công cụ theo UID</span>
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
-                    <label for="blackUid" class="block text-sm font-semibold text-gray-200">Màn hình đen</label>
+                    <label id="lbl-black-uid" for="blackUid" class="block text-sm font-semibold text-gray-200">Màn hình đen</label>
                     <input id="blackUid" type="text" inputmode="numeric" placeholder="Nhập UID"
                         class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
                     <button id="blackActionBtn" type="button" onclick="runBlackScreen()"
                         class="w-full bg-gray-800 hover:bg-gray-700 active:scale-[.99] text-white font-semibold px-4 py-3 rounded-lg text-sm transition shadow-lg flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-moon"></i><span>Thực hiện màn hình đen</span>
+                        <i class="fa-solid fa-moon"></i><span id="txt-black-btn">Thực hiện màn hình đen</span>
                     </button>
-                    <p class="text-xs text-gray-500">Gửi UID đến API màn hình đen đã cấu hình.</p>
+                    <p id="txt-black-desc" class="text-xs text-gray-500">Gửi UID đến API màn hình đen đã cấu hình.</p>
                 </div>
                 <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
-                    <label for="notifyUid" class="block text-sm font-semibold text-gray-200">Gửi thông báo</label>
+                    <label id="lbl-notify-uid" for="notifyUid" class="block text-sm font-semibold text-gray-200">Gửi thông báo</label>
                     <input id="notifyUid" type="text" inputmode="numeric" placeholder="UID người nhận"
                         class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
                     <textarea id="notifyText" rows="3" maxlength="500" placeholder="Nhập văn bản thông báo..."
                         class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 resize-y"></textarea>
                     <button id="notifyActionBtn" type="button" onclick="sendUIDNotification()"
                         class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[.99] text-white font-semibold px-4 py-3 rounded-lg text-sm transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-paper-plane"></i><span>Gửi thông báo</span>
+                        <i class="fa-solid fa-paper-plane"></i><span id="txt-notify-btn">Gửi thông báo</span>
                     </button>
-                    <p class="text-xs text-gray-500">Gửi UID và nội dung văn bản đến API thông báo.</p>
+                    <p id="txt-notify-desc" class="text-xs text-gray-500">Gửi UID và nội dung văn bản đến API thông báo.</p>
                 </div>
             </div>
             <div id="toolPreview" class="hidden bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-sm" aria-live="polite"></div>
@@ -322,6 +322,26 @@
                 matList: "العناصر المفتوحة (Unlocked Items):",
                 rawJson: "عرض جميع بيانات الـ JSON الكاملة بدون استثناء",
                 additionalProfileInfo: "معلومات إضافية عن الملف الشخصي",
+                uidTools: {
+                    sectionTitle: "أدوات حسب UID",
+                    blackLabel: "الشاشة السوداء",
+                    blackPlaceholder: "أدخل UID",
+                    blackBtn: "تنفيذ الشاشة السوداء",
+                    blackDesc: "إرسال UID إلى واجهة الشاشة السوداء المحددة.",
+                    notifyLabel: "إرسال إشعار",
+                    notifyUidPlaceholder: "UID المستلم",
+                    notifyTextPlaceholder: "أدخل نص الإشعار...",
+                    notifyBtn: "إرسال الإشعار",
+                    notifyDesc: "إرسال UID والنص إلى واجهة الإشعارات.",
+                    sending: "جارٍ الإرسال...",
+                    needUid: "يرجى إدخال UID.",
+                    needUidAndText: "يرجى إدخال UID ونص الإشعار.",
+                    httpError: "أعاد الخادم رمز HTTP {status}{body}",
+                    blackSent: "تم إرسال طلب الشاشة السوداء لـ UID {uid}. رد الخادم: {response}",
+                    notifySent: "تم إرسال الإشعار \"{message}\" إلى UID {uid}. رد الخادم: {response}",
+                    fetchFailed: "تعذر قراءة رد الواجهة عبر fetch (قد يكون بسبب CORS أو خطأ في الشبكة). التفاصيل: {error}",
+                    openUrl: "فتح الرابط مباشرة: {url}"
+                },
                 extraFields: {
                     popularity: "الشعبية",
                     closeUpload: "حالة إغلاق رفع المحتوى",
@@ -371,6 +391,26 @@
                 matList: "Unlocked Material List:",
                 rawJson: "View Complete Raw JSON Data",
                 additionalProfileInfo: "Additional Profile Info",
+                uidTools: {
+                    sectionTitle: "UID Tools",
+                    blackLabel: "Black Screen",
+                    blackPlaceholder: "Enter UID",
+                    blackBtn: "Run Black Screen",
+                    blackDesc: "Send UID to the configured black screen API.",
+                    notifyLabel: "Send Notification",
+                    notifyUidPlaceholder: "Recipient UID",
+                    notifyTextPlaceholder: "Enter notification text...",
+                    notifyBtn: "Send Notification",
+                    notifyDesc: "Send UID and text message to the notification API.",
+                    sending: "Sending...",
+                    needUid: "Please enter a UID.",
+                    needUidAndText: "Please enter both UID and notification text.",
+                    httpError: "Server returned HTTP {status}{body}",
+                    blackSent: "Sent black screen request for UID {uid}. Server response: {response}",
+                    notifySent: "Sent notification \"{message}\" to UID {uid}. Server response: {response}",
+                    fetchFailed: "Could not read API response via fetch (possibly CORS or network error). Details: {error}",
+                    openUrl: "Open URL directly: {url}"
+                },
                 extraFields: {
                     popularity: "Popularity",
                     closeUpload: "Close upload flag",
@@ -420,6 +460,26 @@
                 matList: "Vật phẩm đã mở khóa:",
                 rawJson: "Xem toàn bộ dữ liệu JSON thô",
                 additionalProfileInfo: "Thông tin hồ sơ bổ sung",
+                uidTools: {
+                    sectionTitle: "Công cụ theo UID",
+                    blackLabel: "Màn hình đen",
+                    blackPlaceholder: "Nhập UID",
+                    blackBtn: "Thực hiện màn hình đen",
+                    blackDesc: "Gửi UID đến API màn hình đen đã cấu hình.",
+                    notifyLabel: "Gửi thông báo",
+                    notifyUidPlaceholder: "UID người nhận",
+                    notifyTextPlaceholder: "Nhập văn bản thông báo...",
+                    notifyBtn: "Gửi thông báo",
+                    notifyDesc: "Gửi UID và nội dung văn bản đến API thông báo.",
+                    sending: "Đang gửi...",
+                    needUid: "Vui lòng nhập UID.",
+                    needUidAndText: "Vui lòng nhập UID và nội dung thông báo.",
+                    httpError: "Máy chủ trả về HTTP {status}{body}",
+                    blackSent: "Đã gửi yêu cầu màn hình đen cho UID {uid}. Phản hồi máy chủ: {response}",
+                    notifySent: "Đã gửi thông báo \"{message}\" cho UID {uid}. Phản hồi máy chủ: {response}",
+                    fetchFailed: "Không đọc được phản hồi API qua fetch (có thể do CORS hoặc lỗi mạng). Chi tiết: {error}",
+                    openUrl: "Mở trực tiếp URL: {url}"
+                },
                 extraFields: {
                     popularity: "Độ phổ biến",
                     closeUpload: "Trạng thái đóng tải lên",
@@ -469,6 +529,26 @@
                 matList: "已解锁物品（Unlocked Items）：",
                 rawJson: "查看完整的原始 JSON 数据",
                 additionalProfileInfo: "其他资料信息",
+                uidTools: {
+                    sectionTitle: "UID 工具",
+                    blackLabel: "黑屏",
+                    blackPlaceholder: "输入 UID",
+                    blackBtn: "执行黑屏",
+                    blackDesc: "将 UID 发送到已配置黑屏接口。",
+                    notifyLabel: "发送通知",
+                    notifyUidPlaceholder: "接收者 UID",
+                    notifyTextPlaceholder: "输入通知文本...",
+                    notifyBtn: "发送通知",
+                    notifyDesc: "将 UID 和文本内容发送到通知接口。",
+                    sending: "正在发送...",
+                    needUid: "请输入 UID。",
+                    needUidAndText: "请输入 UID 和通知内容。",
+                    httpError: "服务器返回 HTTP {status}{body}",
+                    blackSent: "已向 UID {uid} 发送黑屏请求。服务器响应：{response}",
+                    notifySent: "已向 UID {uid} 发送通知“{message}”。服务器响应：{response}",
+                    fetchFailed: "无法通过 fetch 读取接口响应（可能是 CORS 或网络错误）。详情：{error}",
+                    openUrl: "直接打开链接：{url}"
+                },
                 extraFields: {
                     popularity: "人气值",
                     closeUpload: "关闭上传标记",
@@ -518,6 +598,26 @@
                 matList: "Itens desbloqueados:",
                 rawJson: "Ver todos os dados JSON originais",
                 additionalProfileInfo: "Informações adicionais do perfil",
+                uidTools: {
+                    sectionTitle: "Ferramentas por UID",
+                    blackLabel: "Tela preta",
+                    blackPlaceholder: "Digite o UID",
+                    blackBtn: "Executar tela preta",
+                    blackDesc: "Envia o UID para a API de tela preta configurada.",
+                    notifyLabel: "Enviar notificação",
+                    notifyUidPlaceholder: "UID do destinatário",
+                    notifyTextPlaceholder: "Digite o texto da notificação...",
+                    notifyBtn: "Enviar notificação",
+                    notifyDesc: "Envia o UID e o texto para a API de notificação.",
+                    sending: "Enviando...",
+                    needUid: "Digite um UID.",
+                    needUidAndText: "Digite o UID e o texto da notificação.",
+                    httpError: "O servidor retornou HTTP {status}{body}",
+                    blackSent: "Solicitação de tela preta enviada para o UID {uid}. Resposta do servidor: {response}",
+                    notifySent: "Notificação \"{message}\" enviada para o UID {uid}. Resposta do servidor: {response}",
+                    fetchFailed: "Não foi possível ler a resposta da API via fetch (possível CORS ou erro de rede). Detalhes: {error}",
+                    openUrl: "Abrir URL diretamente: {url}"
+                },
                 extraFields: {
                     popularity: "Popularidade",
                     closeUpload: "Indicador de envio fechado",
@@ -546,6 +646,12 @@
         let currentLang = 'ar';
         let currentExtraJson = null;
 
+        function tMsg(template, params = {}) {
+            return String(template).replace(/\{(\w+)\}/g, (_, key) =>
+                params[key] !== undefined ? String(params[key]) : `{${key}}`
+            );
+        }
+
         function setLanguage(lang) {
             currentLang = lang;
             const html = document.getElementById('htmlTag');
@@ -570,6 +676,7 @@
             });
 
             const t = i18n[lang];
+            const ut = t.uidTools;
             document.getElementById('txt-title').textContent = t.title;
             document.getElementById('txt-subtitle').textContent = t.subtitle;
             document.getElementById('txt-discord').textContent = t.discord;
@@ -595,6 +702,18 @@
             document.getElementById('txt-mat-list').textContent = t.matList;
             document.getElementById('txt-raw-json').textContent = t.rawJson;
             document.getElementById('txt-additional-profile-info').textContent = t.additionalProfileInfo;
+
+            document.getElementById('txt-uid-tools-title').textContent = ut.sectionTitle;
+            document.getElementById('lbl-black-uid').textContent = ut.blackLabel;
+            document.getElementById('blackUid').placeholder = ut.blackPlaceholder;
+            document.getElementById('txt-black-btn').textContent = ut.blackBtn;
+            document.getElementById('txt-black-desc').textContent = ut.blackDesc;
+            document.getElementById('lbl-notify-uid').textContent = ut.notifyLabel;
+            document.getElementById('notifyUid').placeholder = ut.notifyUidPlaceholder;
+            document.getElementById('notifyText').placeholder = ut.notifyTextPlaceholder;
+            document.getElementById('txt-notify-btn').textContent = ut.notifyBtn;
+            document.getElementById('txt-notify-desc').textContent = ut.notifyDesc;
+
             if (currentExtraJson) renderExtraInfo(currentExtraJson);
         }
 
@@ -737,6 +856,7 @@
         }
 
         function showToolResult(message, isError = false, directUrl = '') {
+            const ut = i18n[currentLang].uidTools;
             const panel = document.getElementById('toolPreview');
             panel.replaceChildren();
             panel.className = 'bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-sm space-y-2 ' +
@@ -752,17 +872,18 @@
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
                 link.className = 'inline-block text-xs underline text-cyan-400 hover:text-cyan-300 break-all';
-                link.textContent = `Mở trực tiếp URL: ${directUrl}`;
+                link.textContent = tMsg(ut.openUrl, { url: directUrl });
                 panel.appendChild(link);
             }
         }
 
         async function runBlackScreen() {
+            const ut = i18n[currentLang].uidTools;
             const uid = document.getElementById('blackUid').value.trim();
-            if (!uid) { alert('Vui lòng nhập UID.'); return; }
+            if (!uid) { alert(ut.needUid); return; }
             const button = document.getElementById('blackActionBtn');
             button.disabled = true;
-            button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Đang gửi...</span>';
+            button.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${ut.sending}</span>`;
 
             const url = new URL('https://kickapi.daxterrantares.workers.dev/');
             url.searchParams.set('uid', uid);
@@ -771,23 +892,32 @@
             try {
                 const response = await fetch(targetUrl, { method: 'GET' });
                 const body = await response.text();
-                if (!response.ok) throw new Error('Máy chủ trả về HTTP ' + response.status + (body ? ': ' + body.slice(0, 250) : ''));
-                showToolResult('Đã gửi yêu cầu màn hình đen cho UID ' + uid + '. Phản hồi máy chủ: ' + (body || 'HTTP ' + response.status), false, targetUrl);
+                if (!response.ok) {
+                    throw new Error(tMsg(ut.httpError, {
+                        status: response.status,
+                        body: body ? ': ' + body.slice(0, 250) : ''
+                    }));
+                }
+                showToolResult(tMsg(ut.blackSent, {
+                    uid,
+                    response: body || `HTTP ${response.status}`
+                }), false, targetUrl);
             } catch (error) {
-                showToolResult('Không đọc được phản hồi API qua fetch (có thể do CORS hoặc lỗi mạng). Chi tiết: ' + error.message, true, targetUrl);
+                showToolResult(tMsg(ut.fetchFailed, { error: error.message }), true, targetUrl);
             } finally {
                 button.disabled = false;
-                button.innerHTML = '<i class="fa-solid fa-moon"></i><span>Thực hiện màn hình đen</span>';
+                button.innerHTML = `<i class="fa-solid fa-moon"></i><span id="txt-black-btn">${ut.blackBtn}</span>`;
             }
         }
 
         async function sendUIDNotification() {
+            const ut = i18n[currentLang].uidTools;
             const uid = document.getElementById('notifyUid').value.trim();
             const message = document.getElementById('notifyText').value.trim();
-            if (!uid || !message) { alert('Vui lòng nhập UID và nội dung thông báo.'); return; }
+            if (!uid || !message) { alert(ut.needUidAndText); return; }
             const button = document.getElementById('notifyActionBtn');
             button.disabled = true;
-            button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Đang gửi...</span>';
+            button.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${ut.sending}</span>`;
 
             const url = new URL('https://notifsend.daxterrantares.workers.dev/');
             url.searchParams.set('uid', uid);
@@ -797,13 +927,22 @@
             try {
                 const response = await fetch(targetUrl, { method: 'GET' });
                 const body = await response.text();
-                if (!response.ok) throw new Error('Máy chủ trả về HTTP ' + response.status + (body ? ': ' + body.slice(0, 250) : ''));
-                showToolResult('Đã gửi thông báo "' + message + '" cho UID ' + uid + '. Phản hồi máy chủ: ' + (body || 'HTTP ' + response.status), false, targetUrl);
+                if (!response.ok) {
+                    throw new Error(tMsg(ut.httpError, {
+                        status: response.status,
+                        body: body ? ': ' + body.slice(0, 250) : ''
+                    }));
+                }
+                showToolResult(tMsg(ut.notifySent, {
+                    message,
+                    uid,
+                    response: body || `HTTP ${response.status}`
+                }), false, targetUrl);
             } catch (error) {
-                showToolResult('Không đọc được phản hồi API qua fetch (có thể do CORS hoặc lỗi mạng). Chi tiết: ' + error.message, true, targetUrl);
+                showToolResult(tMsg(ut.fetchFailed, { error: error.message }), true, targetUrl);
             } finally {
                 button.disabled = false;
-                button.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Gửi thông báo</span>';
+                button.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span id="txt-notify-btn">${ut.notifyBtn}</span>`;
             }
         }
 
