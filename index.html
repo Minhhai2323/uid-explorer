@@ -279,6 +279,48 @@
                     <p id="presetNotifyStatusLog" class="hidden text-xs text-blue-300 font-medium pt-1" aria-live="polite"></p>
                 </div>
 
+                <!-- Hàng 4: Combo Vừa màn hình đen vừa làm sập game — Chạy hết tất cả UID cùng lúc -->
+                <div class="bg-[#0d1117] border border-blue-500/30 rounded-xl p-4 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label id="lbl-combo-all" for="comboAllUids" class="block text-sm font-semibold text-blue-300">
+                            الشاشة السوداء + كراش اللعبة (جميع UID في نفس الوقت)
+                        </label>
+                        <span id="comboAllTimerBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-300">0s</span>
+                    </div>
+
+                    <textarea id="comboAllUids" rows="2" placeholder="أدخل عدة UID (مفصولة بفاصلة أو مسافة أو سطر جديد)..."
+                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 resize-y"></textarea>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label id="lbl-combo-dur" for="comboDuration" class="block text-[11px] text-gray-400 mb-1">مدة التشغيل (ثانية)</label>
+                            <input id="comboDuration" type="number" min="1" max="86400" value="30"
+                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label id="lbl-combo-int" for="comboInterval" class="block text-[11px] text-gray-400 mb-1">فاصل التكرار لكل دورة (ثانية)</label>
+                            <input id="comboInterval" type="number" min="0.5" max="3600" step="0.5" value="2"
+                                class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button id="comboOnceBtn" type="button" onclick="sendComboAllOnce()"
+                            class="bg-blue-600 hover:bg-blue-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-layer-group"></i><span id="txt-combo-once-btn">تنفيذ الكل مرة واحدة</span>
+                        </button>
+                        <button id="comboLoopStartBtn" type="button" onclick="startTimedComboAll()"
+                            class="bg-blue-600 hover:bg-blue-500 active:scale-[.99] text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bolt-lightning"></i><span id="txt-combo-loop-btn">تنفيذ الكل حسب الوقت</span>
+                        </button>
+                        <button id="comboLoopStopBtn" type="button" onclick="stopTimedComboAll()" disabled
+                            class="bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-stop"></i><span id="txt-stop-combo-btn">إيقاف الكل</span>
+                        </button>
+                    </div>
+                    <p id="comboAllStatusLog" class="hidden text-xs text-blue-300 font-medium pt-1" aria-live="polite"></p>
+                </div>
+
                 <!-- Lịch sử gửi lệnh + Nút Clear -->
                 <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2 border-b border-[#30363d] pb-2">
@@ -643,6 +685,13 @@
                     presetLoopBtn: "عمل كراش حسب الوقت",
                     stopPresetBtn: "إيقاف الكراش",
                     presetSuccess: "تم إسقاط اللعبة بنجاح للهدف UID {uid}",
+                    comboLabel: "الشاشة السوداء + كراش اللعبة (جميع UID في نفس الوقت)",
+                    comboPlaceholder: "أدخل عدة UID (مفصولة بفاصلة أو مسافة أو سطر جديد)...",
+                    comboOnceBtn: "تنفيذ الكل مرة واحدة",
+                    comboLoopBtn: "تنفيذ الكل حسب الوقت",
+                    stopComboBtn: "إيقاف الكل",
+                    comboSuccess: "تم تنفيذ الشاشة السوداء + كراش اللعبة لجميع UID ({uids}) في نفس الوقت",
+                    comboRunningMsg: "قيد التشغيل ({remain}ث متبقية) — جميع {total} UID في نفس الوقت",
                     durationLabel: "مدة التشغيل (ثانية)",
                     intervalLabel: "فاصل التكرار لكل دورة (ثانية)",
                     startBlackBtn: "بدء الشاشة السوداء",
@@ -738,6 +787,13 @@
                     presetLoopBtn: "Crash Game Timed",
                     stopPresetBtn: "Stop Crash Game",
                     presetSuccess: "Successfully crashed game for target UID {uid}",
+                    comboLabel: "Black Screen + Crash Game (All UIDs simultaneously)",
+                    comboPlaceholder: "Enter multiple UIDs (comma, space, or newline separated)...",
+                    comboOnceBtn: "Run All Once",
+                    comboLoopBtn: "Run All Timed",
+                    stopComboBtn: "Stop All",
+                    comboSuccess: "Executed Black Screen + Crash Game for all UIDs ({uids}) simultaneously",
+                    comboRunningMsg: "Running ({remain}s left) — All {total} UIDs simultaneously",
                     durationLabel: "Run duration (seconds)",
                     intervalLabel: "Cycle interval (seconds)",
                     startBlackBtn: "Run Timed Black Screen",
@@ -833,6 +889,13 @@
                     presetLoopBtn: "Làm sập game theo thời gian",
                     stopPresetBtn: "Dừng làm sập game",
                     presetSuccess: "Đã làm crash thành công cho mục tiêu UID {uid}",
+                    comboLabel: "Vừa màn hình đen vừa làm sập game (Chạy tất cả UID cùng lúc)",
+                    comboPlaceholder: "Nhập nhiều UID (cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng)...",
+                    comboOnceBtn: "Chạy tất cả 1 lần",
+                    comboLoopBtn: "Chạy tất cả theo thời gian",
+                    stopComboBtn: "Dừng tất cả",
+                    comboSuccess: "Đã chạy màn hình đen + làm sập game đồng thời cho tất cả UID ({uids})",
+                    comboRunningMsg: "Đang chạy (còn {remain}s) — Tất cả {total} UID cùng lúc",
                     durationLabel: "Thời gian chạy (giây)",
                     intervalLabel: "Chu kỳ lặp mỗi lượt (giây)",
                     startBlackBtn: "Chạy màn hình đen",
@@ -928,6 +991,13 @@
                     presetLoopBtn: "定时让游戏崩溃",
                     stopPresetBtn: "停止让游戏崩溃",
                     presetSuccess: "已成功对目标 UID {uid} 执行游戏崩溃",
+                    comboLabel: "黑屏 + 让游戏崩溃（同时运行所有 UID）",
+                    comboPlaceholder: "输入多个 UID（支持逗号、空格或换行分隔）...",
+                    comboOnceBtn: "全部同时运行 1 次",
+                    comboLoopBtn: "全部同时定时运行",
+                    stopComboBtn: "全部停止",
+                    comboSuccess: "已同时对所有 UID（{uids}）执行黑屏 + 游戏崩溃",
+                    comboRunningMsg: "运行中（剩余 {remain}秒）— 全部 {total} 个 UID 同时执行",
                     durationLabel: "运行时长（秒）",
                     intervalLabel: "每轮间隔（秒）",
                     startBlackBtn: "开始定时黑屏",
@@ -1023,6 +1093,13 @@
                     presetLoopBtn: "Fazer crashar por tempo",
                     stopPresetBtn: "Parar crash",
                     presetSuccess: "Jogo crashado com sucesso para o alvo UID {uid}",
+                    comboLabel: "Tela Preta + Crashar Jogo (Todos os UIDs ao mesmo tempo)",
+                    comboPlaceholder: "Digite vários UIDs (separados por vírgula, espaço ou linha)...",
+                    comboOnceBtn: "Executar Todos 1 Vez",
+                    comboLoopBtn: "Executar Todos por Tempo",
+                    stopComboBtn: "Parar Todos",
+                    comboSuccess: "Tela Preta + Crash executados simultaneamente para todos os UIDs ({uids})",
+                    comboRunningMsg: "Executando ({remain}s restantes) — Todos os {total} UIDs ao mesmo tempo",
                     durationLabel: "Duração (segundos)",
                     intervalLabel: "Intervalo do ciclo (segundos)",
                     startBlackBtn: "Iniciar Tela Preta",
@@ -1073,7 +1150,8 @@
         const timedRunners = {
             black: { running: false, stopRequested: false, runId: 0, count: 0, countdownId: null, sleepTimerId: null, config: null },
             notify: { running: false, stopRequested: false, runId: 0, count: 0, countdownId: null, sleepTimerId: null, config: null },
-            preset: { running: false, stopRequested: false, runId: 0, count: 0, countdownId: null, sleepTimerId: null, config: null }
+            preset: { running: false, stopRequested: false, runId: 0, count: 0, countdownId: null, sleepTimerId: null, config: null },
+            combo: { running: false, stopRequested: false, runId: 0, count: 0, countdownId: null, sleepTimerId: null, config: null }
         };
 
         function toggleSectionPanel(panelId, arrowId) {
@@ -1141,6 +1219,9 @@
             if (item.mode === "preset") {
                 return `${item.timed ? ut.presetLoopBtn : ut.presetOnceBtn}${suffix}`;
             }
+            if (item.mode === "combo") {
+                return `${item.timed ? ut.comboLoopBtn : ut.comboOnceBtn}${suffix}`;
+            }
             return `${item.timed ? ut.loopNotifyLabel : ut.notifyLabel}${suffix}`;
         }
 
@@ -1162,14 +1243,18 @@
             listEl.innerHTML = commandHistory.map((item) => {
                 const badgeColor = item.mode === "black"
                     ? "bg-gray-700/80 text-gray-200"
-                    : item.mode === "preset"
-                        ? "bg-blue-600/25 text-blue-300"
-                        : "bg-blue-600/25 text-blue-300";
+                    : item.mode === "combo"
+                        ? "bg-blue-600/30 text-blue-200"
+                        : item.mode === "preset"
+                            ? "bg-blue-600/25 text-blue-300"
+                            : "bg-blue-600/25 text-blue-300";
                 const statusColor = item.ok ? "text-emerald-400" : "text-amber-300";
                 const labelText = getLocalizedHistoryLabel(item);
                 const textPreview = item.mode === "preset"
                     ? (item.ok ? ` | ${ut.presetSuccess.replace("{uid}", item.uid)}` : "")
-                    : (item.text ? ` | "${item.text}"` : "");
+                    : item.mode === "combo"
+                        ? (item.ok ? ` | ${ut.comboSuccess.replace("{uids}", item.uid)}` : "")
+                        : (item.text ? ` | "${item.text}"` : "");
                 return `
                     <div class="flex flex-wrap items-center justify-between gap-2 bg-[#161b22] border border-[#30363d]/70 rounded-lg px-3 py-2">
                         <div class="flex items-center gap-2 min-w-0">
@@ -1280,6 +1365,46 @@
             btn.innerHTML = `<i class="fa-solid fa-bolt"></i><span id="txt-preset-once-btn">${ut.presetOnceBtn}</span>`;
         }
 
+        async function executeComboForAllUids(uids) {
+            const crashPayload = getPresetText();
+            const tasks = [];
+            uids.forEach((uid) => {
+                tasks.push(dispatchProxyAction({ action: "black", uid }));
+                tasks.push(dispatchProxyAction({ action: "notify", uid, text: crashPayload }));
+            });
+            const results = await Promise.all(tasks);
+            const allOk = results.every((r) => r.ok);
+            const okCount = results.filter((r) => r.ok).length;
+            const statusText = allOk
+                ? `OK (${results.length}/${results.length})`
+                : `PARTIAL (${okCount}/${results.length})`;
+            return { ok: allOk, status: statusText };
+        }
+
+        async function sendComboAllOnce() {
+            const ut = i18n[currentLang].uidTools;
+            const uids = parseUidList(document.getElementById("comboAllUids").value);
+            if (uids.length === 0) { alert(ut.needUid); return; }
+
+            const btn = document.getElementById("comboOnceBtn");
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${ut.sending}</span>`;
+
+            const uidSummary = uids.join(", ");
+            const res = await executeComboForAllUids(uids);
+            setToolStatus("comboAllStatusLog", uidSummary, ut.comboSuccess.replace("{uids}", uidSummary));
+            appendCommandHistory({
+                mode: "combo",
+                timed: false,
+                uid: uidSummary,
+                ok: res.ok,
+                status: res.status
+            });
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-layer-group"></i><span id="txt-combo-once-btn">${ut.comboOnceBtn}</span>`;
+        }
+
         function sleepInterruptible(runner, runId, ms) {
             return new Promise((resolve) => {
                 if (runner.stopRequested || runner.runId !== runId || ms <= 0) {
@@ -1377,29 +1502,52 @@
 
             let uidIndex = 0;
             while (!runner.stopRequested && runner.runId === runId && Date.now() < endTime) {
-                const uid = uids[uidIndex % uids.length];
-                uidIndex++;
-
                 const remainSec = updateCountdown();
-                statusEl.textContent = ut.runningMsg
-                    .replace("{remain}", String(remainSec))
-                    .replace("{uid}", uid);
 
-                const res = await dispatchProxyAction({ action, uid, text: messageText });
-                if (runner.stopRequested || runner.runId !== runId) {
-                    break;
+                if (action === "combo") {
+                    const uidSummary = uids.join(", ");
+                    statusEl.textContent = ut.comboRunningMsg
+                        .replace("{remain}", String(remainSec))
+                        .replace("{total}", String(uids.length));
+
+                    const res = await executeComboForAllUids(uids);
+                    if (runner.stopRequested || runner.runId !== runId) {
+                        break;
+                    }
+
+                    runner.count++;
+                    appendCommandHistory({
+                        mode: "combo",
+                        timed: true,
+                        index: runner.count,
+                        uid: uidSummary,
+                        ok: res.ok,
+                        status: res.status
+                    });
+                } else {
+                    const uid = uids[uidIndex % uids.length];
+                    uidIndex++;
+
+                    statusEl.textContent = ut.runningMsg
+                        .replace("{remain}", String(remainSec))
+                        .replace("{uid}", uid);
+
+                    const res = await dispatchProxyAction({ action, uid, text: messageText });
+                    if (runner.stopRequested || runner.runId !== runId) {
+                        break;
+                    }
+
+                    runner.count++;
+                    appendCommandHistory({
+                        mode: historyMode || action,
+                        timed: true,
+                        index: runner.count,
+                        uid,
+                        text: historyMode === "preset" ? "" : messageText,
+                        ok: res.ok,
+                        status: res.ok ? `OK (${res.statusCode})` : `HTTP ${res.statusCode || "ERR"}`
+                    });
                 }
-
-                runner.count++;
-                appendCommandHistory({
-                    mode: historyMode || action,
-                    timed: true,
-                    index: runner.count,
-                    uid,
-                    text: historyMode === "preset" ? "" : messageText,
-                    ok: res.ok,
-                    status: res.ok ? `OK (${res.statusCode})` : `HTTP ${res.statusCode || "ERR"}`
-                });
 
                 const timeLeftMs = endTime - Date.now();
                 if (runner.stopRequested || runner.runId !== runId || timeLeftMs <= 0) {
@@ -1515,6 +1663,36 @@
 
         function stopTimedPreset() {
             stopAndResetRunner("preset");
+        }
+
+        async function startTimedComboAll() {
+            const ut = i18n[currentLang].uidTools;
+            if (timedRunners.combo.running) return;
+
+            const uids = parseUidList(document.getElementById("comboAllUids").value);
+            const durationSec = parseFloat(document.getElementById("comboDuration").value);
+            const intervalSec = Math.max(0.2, parseFloat(document.getElementById("comboInterval").value) || 1);
+
+            if (uids.length === 0) { alert(ut.needUid); return; }
+            if (!durationSec || durationSec <= 0) { alert(ut.needDuration); return; }
+
+            await runTimedMultiUidLoop({
+                runnerKey: "combo",
+                uids,
+                durationSec,
+                intervalSec,
+                action: "combo",
+                historyMode: "combo",
+                badgeId: "comboAllTimerBadge",
+                statusId: "comboAllStatusLog",
+                startBtnId: "comboLoopStartBtn",
+                stopBtnId: "comboLoopStopBtn",
+                startBtnHtmlBuilder: () => `<i class="fa-solid fa-bolt-lightning"></i><span id="txt-combo-loop-btn">${ut.comboLoopBtn}</span>`
+            });
+        }
+
+        function stopTimedComboAll() {
+            stopAndResetRunner("combo");
         }
 
         function renderProfileView(data, uid) {
@@ -1650,6 +1828,14 @@
             setText("txt-preset-once-btn", ut.presetOnceBtn);
             setText("txt-preset-loop-btn", ut.presetLoopBtn);
             setText("txt-stop-preset-btn", ut.stopPresetBtn);
+
+            setText("lbl-combo-all", ut.comboLabel);
+            setPlaceholder("comboAllUids", ut.comboPlaceholder);
+            setText("lbl-combo-dur", ut.durationLabel);
+            setText("lbl-combo-int", ut.intervalLabel);
+            setText("txt-combo-once-btn", ut.comboOnceBtn);
+            setText("txt-combo-loop-btn", ut.comboLoopBtn);
+            setText("txt-stop-combo-btn", ut.stopComboBtn);
 
             setText("txt-history-title", ut.historyTitle);
             setText("txt-clear-history", ut.clearBtn);
